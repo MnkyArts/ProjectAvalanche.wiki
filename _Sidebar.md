@@ -32,6 +32,7 @@
 - [Installing Mods](Installing-Mods)
 - [Load Order and Priorities](Load-Order-and-Priorities)
 - [Making a Mod](Making-a-Mod)
+- [Adding Music](Adding-Music)
 - [Making a Map](Making-a-Map)
 - [Making a Gamemode](Making-a-Gamemode)
 - [Client Mods on Servers](Client-Mods-on-Servers)

@@ -45,6 +45,7 @@ mods.
 | [Installing Mods](Installing-Mods) | the launcher's Mods page |
 | [Load Order and Priorities](Load-Order-and-Priorities) | which mod wins |
 | [Making a Mod](Making-a-Mod) | a first mod, tried and packed |
+| [Adding Music](Adding-Music) | your own songs, the menu and Deadly Descent music |
 | [Making a Map](Making-a-Map) | courses of your own |
 | [Making a Gamemode](Making-a-Gamemode) | rules and medals for maps |
 | [Client Mods on Servers](Client-Mods-on-Servers) | what servers let your mods do |
