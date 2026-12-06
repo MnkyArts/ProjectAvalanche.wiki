@@ -7,8 +7,8 @@ display or input device, so it runs on any small Linux or Windows machine or in 
 
 There are two ways to host:
 
-- **From the launcher (HOST):** the launcher's HOST page makes a server folder, starts the same `avalanche-server`
-  on your computer and joins it with the game. Good for playing with friends.
+- **From the launcher (ONLINE, Host):** the launcher's ONLINE page, section Host, makes a server folder, starts the same
+  `avalanche-server` on your computer and joins it with the game. Good for playing with friends.
 - **A dedicated server:** download the server on its own, set it up once and run it from a console, as a service or
   in Docker. This is what the rest of these pages describe.
 
@@ -20,7 +20,7 @@ Every release on the project's GitHub **Releases** page has:
 |---|---|
 | `ProjectAvalanche-server-windows-x64.zip` | `avalanche-server.exe`, `server.toml.example`, `windows-service.txt`, `README.txt`, `THIRD_PARTY_NOTICES.txt` |
 | `ProjectAvalanche-server-linux-x64.tar.gz` | the folder `ProjectAvalancheServer` with `avalanche-server`, `server.toml.example`, `avalanche-server.service`, `README.txt`, `THIRD_PARTY_NOTICES.txt` |
-| `ProjectAvalanche-windows-x64.zip`, `ProjectAvalanche-linux-x64.tar.gz` | the game and the launcher; they carry `avalanche-server` too (for HOST) |
+| `ProjectAvalanche-windows-x64.zip`, `ProjectAvalanche-linux-x64.tar.gz` | the game and the launcher; they carry `avalanche-server` too (for ONLINE, Host) |
 
 The Linux build needs only the C and C++ runtime libraries every Linux system has. For a container, see
 [Running in Docker](Running-in-Docker).
@@ -103,12 +103,13 @@ Project Avalanche's dedicated multiplayer server
 Usage: avalanche-server [OPTIONS] [COMMAND]
 
 Commands:
-  run     Run the server (the default)
-  keygen  Make the data folder's keys (refused if a key file exists: keys are never replaced)
-  setup   Take the rules subset (the files a server reads) from your own SSX (2012) disc image into the data folder (the resources folder the configuration names there is left as it is)
-  check   Check the configuration, the data folder's keys, its rules subset (every member and hash) and the configured drops against the rules, and say what the server would do
-  rcon    Run a console command on a server with an operator key (the remote console) and print its answer
-  help    Print this message or the help of the given subcommand(s)
+  run                   Run the server (the default)
+  keygen                Make the data folder's keys (refused if a key file exists: keys are never replaced)
+  setup                 Take the rules subset (the files a server reads) from your own SSX (2012) disc image into the data folder (the resources folder the configuration names there is left as it is)
+  install-title-update  Install a title update (the update's package file, a folder or a .zip holding it) into the title updates' folder (`[data] title_update`, default `Title Updates` in the data folder): every player of the server's session then plays with it
+  check                 Check the configuration, the data folder's keys, its rules subset (every member and hash) and the configured drops against the rules, and say what the server would do
+  rcon                  Run a console command on a server with an operator key (the remote console) and print its answer
+  help                  Print this message or the help of the given subcommand(s)
 
 Options:
       --config <CONFIG>  The configuration file (missing: the defaults) [default: server.toml]
@@ -163,13 +164,30 @@ Options:
   -h, --help             Print help
 ```
 
+`avalanche-server install-title-update --help` (see [Title updates](#title-updates)):
+
+```text
+Install a title update (the update's package file, a folder or a .zip holding it) into the title updates' folder (`[data] title_update`, default `Title Updates` in the data folder): every player of the server's session then plays with it
+
+Usage: avalanche-server install-title-update [OPTIONS] <SOURCE>
+
+Arguments:
+  <SOURCE>  The update's package file, or a folder or .zip with it
+
+Options:
+      --replace          Replace an installed update of the same name
+      --config <CONFIG>  The configuration file (missing: the defaults) [default: server.toml]
+      --data <DATA>      The data folder: the server's keys, logs and the rules subset of your disc [default: data]
+  -h, --help             Print help
+```
+
 `keygen` and `rcon` are described on [Operators and Remote Console](Operators-and-Remote-Console).
 
 | Exit code | Meaning |
 |---|---|
 | 0 | done (`check`: nothing wrong; `run`: stopped normally) |
 | 1 | `run`: the server could not start, or a second stop signal ended it at once; `rcon`: the command failed on the server |
-| 2 | `check`, `setup`, `keygen`, `rcon`: a problem with the configuration, the data folder, the disc image, a key file or the connection |
+| 2 | `check`, `setup`, `keygen`, `install-title-update`, `rcon`: a problem with the configuration, the data folder, the disc image, a title update, a key file or the connection |
 | 3 | `rcon`: the server refused the request |
 
 ## The data folder
@@ -186,15 +204,38 @@ Everything the server writes is in its data folder (`--data`, `data` by default)
 | `resource-state/` | the server's own checked copies of its running resources |
 | `script-data/<resource>/storage.bin` | the server scripts' saved data |
 | `Blocklists/` | the blocklists the server follows ([Blocklists](Blocklists)) |
+| `Title Updates/` | the title update the server plays with, if you installed one ([Title updates](#title-updates)) |
+
+## Title updates
+
+A title update changes some of the game's rules: a rewind's score, Freeride's outro, a track's boundary. So every
+player in a session plays with the server's title update. A server with title update 3.02 takes games with 3.02, a
+server without one takes games without one. The server states its update in the server list and to every game that
+asks. A game with another update is refused before it downloads anything and is told why, and the server browser greys
+such servers out.
+
+The server plays with the update the game would apply from its title updates' folder: `Title Updates` in the data
+folder, or the folder `[data] title_update` names ([Server Configuration](Server-Configuration)). When the folder holds
+more than one, the newest enabled update applies, as in the game. Without the folder the server plays with the disc
+alone. To install an update from your own copy of it:
+
+```sh
+avalanche-server install-title-update "<the update's package file, or a folder or .zip with it>"
+```
+
+`--replace` replaces an installed update of the same name. The command prints what it installed and then what the
+server will play with. At every start the server checks the applied update's installed files against its package. A
+damaged update, or a configured folder that does not exist, stops the start and the log says why.
 
 ## Hosting from the launcher
 
-The launcher's **HOST** page sets a server folder up for you (`<app folder>/Server`, see
+The launcher's **ONLINE** page, section **Host**, sets a server folder up for you (`<app folder>/Server`, see
 [Installing Mods](Installing-Mods) for the app folder): name, port, player count, password, the drop or one of your
 installed maps and its mode, LAN and query answers, port mapping. **Prepare the folder** takes the rules from the game
-data the launcher already set up (no disc needed again) and copies a chosen map's packages into the folder's
-resources. **Start** runs `avalanche-server` with that folder, shows its output and joins it with the game. A
-`server.toml` you edited by hand is kept: the page asks before it replaces it. The server stops with the launcher.
+data the launcher already set up (no disc needed again) and copies a chosen map's packages into the folder's resources.
+The server plays with your own title update, if you installed one in the launcher. **Start** runs `avalanche-server`
+with that folder, shows its output and joins it with the game. A `server.toml` you edited by hand is kept: the page asks
+before it replaces it. The server stops with the launcher.
 
 ## Next
 

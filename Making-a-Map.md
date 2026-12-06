@@ -7,16 +7,16 @@ can run on [servers](Maps-and-Gamemodes-on-a-Server).
 
 ## Start from the template
 
-The game's repository has a template scene, `Engine/assets/templates/map/maps/course.gltf`: a 60 m wide, 360 m long
-slope of groomed snow descending along +Z, a metal rail beside the line, the spawn at the top, two checkpoints with a
-gate marker at the first, the finish across the run-out, and a death volume below everything. Copy it into a
-package:
+`ssx-assets mod new slope --template map` makes a package around a template scene, `maps/course.gltf`: a 60 m wide,
+360 m long slope of groomed snow descending along +Z, a metal rail beside the line, the spawn at the top, two
+checkpoints with a gate marker at the first, the finish across the run-out, and a death volume below everything.
 
 ```text
 slope/
   resource.toml
   map.toml
   maps/course.gltf
+  README.md
 ```
 
 `resource.toml`:
@@ -112,8 +112,8 @@ error that names the node's path (`root/child/…`) and the key.
 
 ## Try it
 
-1. Install the package from the launcher's Mods page, or start the game with `--mod-dev <folder>` while you work on
-   it ([Making a Mod](Making-a-Mod)).
+1. Install the package from the launcher's CONTENT page, Mods, or start the game with `--mod-dev <folder>` while you
+   work on it ([Making a Mod](Making-a-Mod)).
 2. Open **Maps** on the Project Avalanche menu, pick the map and a mode.
 
 The install's check reads the whole scene and reports what it found:

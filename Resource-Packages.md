@@ -34,6 +34,12 @@ client = ["client/*.luau"]
 server = ["server/*.luau"]
 shared = ["shared/*.luau"]
 
+[shaders]                     # GPU code (WGSL hooks): client mods only
+files = ["shaders/*.wgsl"]
+
+[actionscript]                # Flash screens: every movie is a program
+files = ["ui/*.swf"]
+
 [files]
 include = ["ui/*.png"]        # sent to players before the client scripts start
 lazy = []                     # sent when a script asks for them
@@ -44,10 +50,16 @@ require = ["scores >= 1.0, < 2"]
 provide = []
 
 [permissions]
-request = ["function.kickPlayer"]
+request = ["function.kickPlayer"]   # a server's rights
+files = ["image"]                   # level 2: the player's own files
+career = true                       # level 2: profile writes
 
 [settings]
 countdown_s = 5
+
+[actions.horn]                # level 2: a control the player binds to a key and a pad button
+title = "Horn"
+key = "num_7"                 # a key it suggests, of those the game never reads
 ```
 
 ### `[resource]`
@@ -56,7 +68,7 @@ countdown_s = 5
 |---|---|---|
 | `name` | yes | `a-z 0-9 _ . -`, 1 to 64 characters; not `ssx` or `ava`. It is the package's namespace and, on a server, the folder or zip name |
 | `version` | yes | `MAJOR.MINOR.PATCH`, numbers without leading zeros |
-| `api` | yes | 1 or more: the script API level the package needs (this release offers 1) |
+| `api` | yes | 1 or more: the script API level the package needs. This release offers 1 and 2; a package that needs more is not loaded (`needs API level 3; this game offers 2`). Level 2 adds the [client libraries](Client-API-Libraries), `[permissions]` declarations, `[settings.ui]` and `[actions]` |
 | `title` | no | one line, at most 256 bytes |
 | `authors` | no | at most 1 024 names, each one line of 1 to 256 bytes |
 | `description` | no | at most 4 096 bytes; line breaks and tabs allowed |
@@ -104,14 +116,45 @@ A server sends players every file of the package except `[scripts] server` and `
 A requirement that is missing or out of range, a name provided by two packages, or a cycle keeps the package from
 loading, with the reason.
 
+### `[shaders]` and `[actionscript]`
+
+`files`: patterns (at most 1 024) naming every shader (`.wgsl`) and every Flash movie (`.swf`, `.gfx`) of the package.
+Both are code the player's machine runs, so they are declared: the launcher's Mods page says the package "contains GPU
+code" or "contains ActionScript", an undeclared shader or movie is an error, and servers refuse packages with either.
+See [Skies, Lighting and Shaders](Skies-Lighting-and-Shaders#shader-hooks) and
+[Screens, Strings and Fonts](Screens-Strings-and-Fonts#screens).
+
 ### `[permissions]`
 
-`request`: the server rights the package's server scripts ask for, at most 1 024 names of `A-Z a-z 0-9 _ . -`. See
-[Script Permissions](Script-Permissions).
+| Key | Level | Type | What |
+|---|---|---|---|
+| `request` | 1 | list of names | the server rights the package's server scripts ask for: at most 1 024 names of `A-Z a-z 0-9 _ . -`, 1 to 128 bytes ([Script Permissions](Script-Permissions)) |
+| `files` | 2 | list of `"image"`, `"audio"`, `"movie"` | the kinds of the player's own files the scripts may be given, each once |
+| `career` | 2 | boolean | profile writes: credits, riders' XP and levels, items (single player) |
+| `rules` | 2 | boolean | rule switches in single player (its runs are marked as modded) |
+| `textures` | 2 | boolean | reading the pixels of the game's and other mods' textures |
+
+A level-2 key in a package that states `api = 1` is an error (`[permissions] career: a declaration of API level 2
+(this package states api = 1)`). What each one unlocks and what the player is told: [Mod Permissions](Mod-Permissions).
 
 ### `[settings]`
 
-Any TOML values (nested at most 32 deep), read by scripts with `get(name)`.
+Any TOML values (nested at most 32 deep), read by scripts with `get(name)`. At API level 2, `[settings.ui]` is not a
+setting but the settings page the game makes from the others ([Settings Pages](Settings-Pages)).
+
+### `[actions]`
+
+Level 2. Named controls the player binds to a key and a pad button; your client scripts hear them in a ride. One table
+per action, in the order the Controls page lists them; at most 32.
+
+| Key | Required | What |
+|---|---|---|
+| (the table's name) | yes | the id scripts name it by: 1 to 64 of `a-z 0-9 _ . -`, not starting with `_` |
+| `title` | yes | the row's label: 1 to 64 characters on one line |
+| `description` | no | shown while the row has the focus: at most 256 characters in 4 lines |
+| `key` | no | a key it suggests, by its id: only a key the game never reads, and no two actions the same |
+
+Details and the key ids: [Actions](Actions).
 
 ## Paths
 
@@ -123,7 +166,7 @@ are refused (they are one file on Windows). Links, devices and other special fil
 
 | Type | Is | Where it is used |
 |---|---|---|
-| `mod` | content and client scripts for the player's game | the launcher's Mods page; a server can also send one |
+| `mod` | content and client scripts for the player's game | the launcher's CONTENT page, Mods; a server can also send one |
 | `map` | a map ([Making a Map](Making-a-Map)) | the game's Maps page; a server's `[game] map` |
 | `gamemode` | rules and scripts for maps ([Making a Gamemode](Making-a-Gamemode)) | the Maps page; a server's `[game] gamemode` |
 | `script` | scripts, usually for a server | a server's resources |

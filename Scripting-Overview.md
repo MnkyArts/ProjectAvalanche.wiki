@@ -26,8 +26,10 @@ gamemode when you ride it from the Maps page, so a gamemode plays the same alone
   same value it returned.
 - `require` takes a path from the package root without the extension. On the server every `.luau` file of the package
   can be required; on a client only files the client receives (not `[scripts] server`, not `[files] server_only`).
-- Files ending in `.d.luau` are type definitions, never run.
-- `resource.toml`'s `api = 1` is the API level the package needs. A game or server with a lower level refuses it.
+- Files ending in `.d.luau` are type definitions, never run ([Luau Definitions](Luau-Definitions)).
+- `resource.toml`'s `api` is the API level the package needs: 1, or 2 for the client libraries of
+  [Client API Libraries](Client-API-Libraries). A game or server with a lower level refuses it. A server runs level-1
+  server functions at either level.
 
 ## The sandbox
 
@@ -115,9 +117,10 @@ The store is written at most once a second and when the package stops. A key is 
 
 ## Type checking
 
-The game's repository has the API's type definitions for the luau-lsp language server:
-`Engine/crates/ssx-script/defs/ssx-api1-server.d.luau` and `ssx-api1-client.d.luau`. Point your editor's luau-lsp at
-the one for the side you write.
+`ssx-assets mod defs <your package folder>` writes the API's type definitions for the luau-lsp language server, one
+file for each side your package has scripts on, of its API level and with what its declarations open
+(`types/ssx-api1-client.d.luau` …). Point your editor's luau-lsp at the one for the side you write: [Luau
+Definitions](Luau-Definitions).
 
 ## Next
 

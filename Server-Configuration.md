@@ -93,7 +93,7 @@ first instance with room.
 | Key | Default | Allowed |
 |---|---|---|
 | `mode` | `"freeride"` | `freeride`, `race`, `trick`, `survive`, `death` (a survive instance whose maps run as survive-to-death) |
-| `drop` | `"exp_alps_vorassay_drop_3"` | one of the disc's drops, by its name. The launcher's HOST page lists every name |
+| `drop` | `"exp_alps_vorassay_drop_3"` | one of the disc's drops, by its name. The launcher's ONLINE page, Host, lists every name |
 | `map` | none | a map of the server's resources, by its content id (`slope:map/course`). See [Maps and Gamemodes on a Server](Maps-and-Gamemodes-on-a-Server) |
 | `rotation` | none | 1 to 32 levels ridden in turn: drop names, map ids (they contain `:`), or `{ map = "<id>", gamemode = "<id>" }`. Not for freeride |
 | `gamemode` | none | a gamemode of the server's resources (`gm:gamemode/bots`): the instance's maps run under its rules |
@@ -213,6 +213,7 @@ You rarely need these.
 | Key | Default | Allowed |
 |---|---|---|
 | `[data] folder` | `"big"` | the rules data `setup` wrote; relative paths are below the data folder |
+| `[data] title_update` | `"Title Updates"` | the folder of the title update the server plays with; relative paths are below the data folder; a folder you name must exist ([Title updates](Hosting-a-Server#title-updates)) |
 
 The server checks every run it is told about. `[validation]` sets what a failed check does: `"warn"` (logged, the
 result stands), `"invalidate"` (the result leaves the standings, the rider rides on) or `"kick"` (the rider's

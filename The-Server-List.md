@@ -5,7 +5,7 @@ Project Avalanche has one public server list, run by the project. The game's **I
 
 ## Listed or not
 
-A server is on the list by default. To keep it off, set `public = false` in the `[discovery]` section of `server.toml`, or switch off **Listed on the public server list** on the launcher's Host page (a server for this computer only is never listed). The list is always the project's: no setting names another.
+A server is on the list by default. To keep it off, set `public = false` in the `[discovery]` section of `server.toml`, or switch off **Public server list** on the launcher's ONLINE page, Host (a server for this computer only is never listed). The list is always the project's: no setting names another.
 
 An unlisted server can still be joined by its address (START in the browser, an `avalanche://connect/host:port`
 link, the Favourites and Recent tabs), and the LAN tab finds it without the list

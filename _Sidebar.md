@@ -28,12 +28,45 @@
 - [Script Permissions](Script-Permissions)
 - [Script Examples](Script-Examples)
 
-**Modding**
+**Modding: start here**
+- [Making a Mod](Making-a-Mod)
+- [Mod Tools](Mod-Tools)
 - [Installing Mods](Installing-Mods)
 - [Load Order and Priorities](Load-Order-and-Priorities)
-- [Making a Mod](Making-a-Mod)
+- [Mod Cookbook](Mod-Cookbook)
+- [Mod Troubleshooting](Mod-Troubleshooting)
+
+**Mod content**
+- [Textures and Models](Textures-and-Models)
+- [Riders, Gear and Boards](Riders-Gear-and-Boards)
+- [Skies, Lighting and Shaders](Skies-Lighting-and-Shaders)
+- [Sounds](Sounds)
 - [Adding Music](Adding-Music)
+- [Movies](Movies)
+- [Screens, Strings and Fonts](Screens-Strings-and-Fonts)
+- [Menu Flow](Menu-Flow)
+- [Data Patches](Data-Patches)
+- [Adding Events](Adding-Events)
+- [Animations and Tricks](Animations-and-Tricks)
 - [Making a Map](Making-a-Map)
 - [Making a Gamemode](Making-a-Gamemode)
+
+**Mod scripts (API level 2)**
+- [Client API Libraries](Client-API-Libraries)
+- [Luau Definitions](Luau-Definitions)
+- [Mod Permissions](Mod-Permissions)
+- [Settings Pages](Settings-Pages)
+- [Native Menus](Native-Menus)
+- [Actions](Actions)
+- [Music Player](Music-Player)
+- [Career and Rules](Career-and-Rules)
+- [Player Files and Images](Player-Files-and-Images)
+- [Model Views](Model-Views)
+- [Run-Time Items](Run-Time-Items)
+- [Item Looks](Item-Looks)
+- [Disc Screens from Scripts](Disc-Screens-from-Scripts)
+
+**Mods and servers**
 - [Client Mods on Servers](Client-Mods-on-Servers)
 - [Mod Limits](Mod-Limits)
+- [Not Yet](Not-Yet)

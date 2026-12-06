@@ -21,9 +21,16 @@ The browser shows each server's choice in its details: "client mods: their looks
 ## What changes the ride
 
 These kinds change how the game plays, so `presentation` switches them off: `tuning`, `scoring`, `event`, `drop`,
-`lighting`, `object`, `model`, `character`, `gear`, `board`, `anim` and `trick`. Everything else (textures, sounds,
-music, skies, post-FX, particles, menus, strings, fonts, markers …) stays. See
-[Content IDs and Kinds](Content-IDs-and-Kinds).
+`lighting`, `object`, `model`, `character`, `gear`, `board`, `anim`, `trick` and `ghost`. Everything else (textures,
+sounds, music, skies, post-FX, particles, menus, strings, fonts, markers …) stays. For `lighting` only the fields the
+ride reads are switched off (the sun's direction and offset, the night flag, the head lamp's scale); its looks stay.
+See [Content IDs and Kinds](Content-IDs-and-Kinds).
+
+## Level-2 mods
+
+A mod with `api = 2` keeps its menus, music and views on a server. What changes the profile, the rules or a rider's
+look refuses there (while `game.getState().session` is `true`): career writes, rule switches and run-time looks
+([Mod Permissions](Mod-Permissions), [Client API Libraries](Client-API-Libraries)).
 
 ## What you see
 
@@ -58,9 +65,11 @@ Join again once the server's resources have settled; a copy of the game other th
 
 - `client_scripts = true` lets your own mods' client scripts run on the server, as they do alone. `false` stops them
   for the session.
-- While you join, your mods' scripts wait for the server's choice (the game's log: "the client mods' scripts wait for
-  the server's client_scripts policy"), then start again or stay stopped with the server's reason. A server that
-  sends no resource list states no choice: they stay stopped for that session.
+- While you join, the game reads the server's choice first. Your mods' scripts that already run go on, but they see
+  nothing of the server (its riders, its content, its messages) and nothing they send reaches it. Then they see the
+  session, or they stop with the server's reason (the script monitor, F9, shows it). A game started with a join
+  starts them only once the server allows them. A server that sends no resource list states no choice: they stay
+  stopped for that session. After the session they start again, once.
 - The server's own client scripts (its resources') run in your game only if you allow them: **Options → Multiplayer
   → Servers' Scripts**.
 - Either way scripts stay in their sandbox: they see only what the API gives and cannot change the ride

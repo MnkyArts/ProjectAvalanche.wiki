@@ -14,7 +14,10 @@ For example `ssx:texture/character/textures/alex_board_00_diffuse` is a board te
 
 ## Finding ids
 
-- In the game, a client script can list them: `listContent("texture")`, `getContent(id)`.
+- `ssx-assets content ids --kind <kind>` lists the game's ids of one kind; `content export <id> --out <folder>`
+  writes one in the format a package supplies, to start from ([Mod Tools](Mod-Tools)).
+- In the game, a client script can list them: `listContent("texture")`, `getContent(id)`
+  ([Client Script API](Client-Script-API#the-game)).
 - With `--mod-dev`, the game's overlay lists your package's overrides and conflicts ([Making a Mod](Making-a-Mod)).
 - The ids of the disc follow its file and record names: a texture's id is its path below the disc's folders without
   the extension, a drop's is the drop's name (`ssx:drop/exp_alps_grandgolliat_drop_1_race`).
@@ -34,14 +37,18 @@ For example `ssx:texture/character/textures/alex_board_00_diffuse` is a board te
 | `trick` | `<package>:trick/<name>` | `trick.toml` | |
 | `drop` | `ssx:drop/exp_alps_grandgolliat_drop_1_race` | `.toml` | yes |
 | `event` | `ssx:event/exp_antarctica_craddock_drop_7_survive` | `.toml` | yes |
+| `range` | `ssx:range/alps` | `.toml` | yes |
+| `peak` | `ssx:peak/alps_peak_1` | `.toml` | yes |
+| `ghost` | `<package>:ghost/<name>` | `.bin` (the game's replay file; `mod rival` makes one from your own ghost) | |
+| `store` | `ssx:store/info`, `ssx:store/template/<name>` | `.toml` | yes |
 | `map` | `<package>:map/<name>` | `map.toml`, `.glb` `.gltf` | yes |
 | `gamemode` | `<package>:gamemode/<name>` | `gamemode.toml` | |
 | `lighting` | `ssx:lighting/day_sunny_lighting` | `.toml` | yes |
 | `sky` | `ava:sky/scattering` | `.toml`, `.ktx2` `.dds` `.png` `.hdr` `.exr` | |
 | `postfx` | `ssx:postfx/<preset>` | `.toml`, `.png` | yes |
 | `particles` | `ssx:particles/fx/lynx/fx_airburst` | `.toml`, `.png` `.dds` `.ktx2` | yes |
-| `sound` | `ssx:sound/sfx/boardsfx/jump` | `.ogg` `.flac` `.wav`, `sounds.toml` | |
-| `music` | `ssx:music/licensed/145` | `.ogg` `.flac` `.wav`, `music.toml` | |
+| `sound` | `ssx:sound/sfx/boardsfx/jump` | `.ogg` `.flac` `.wav` `.mp3` `.m4a`, `sounds.toml` | |
+| `music` | `ssx:music/licensed/145` | `.ogg` `.flac` `.wav` `.mp3` `.m4a`, `music.toml` | |
 | `movie` | `ssx:movie/<name>` | `.webm` (AV1 video, Vorbis sound) | |
 | `ui` | `ssx:ui/views/mainmenu` | `.swf` `.gfx`, `.json` | |
 | `font` | `ssx:font/na/din_engschrift_std` | `.ttf` `.otf` | |
@@ -49,6 +56,8 @@ For example `ssx:texture/character/textures/alex_board_00_diffuse` is a board te
 | `tuning` | `ssx:tuning/characterpropertiesasset/cp_max` | `.toml` | yes |
 | `scoring` | `ssx:scoring/scoringasset/scoring_air_trick_time` | `.toml` | yes |
 | `marker` | `ava:marker/ring` | `marker.toml`, `.glb` `.gltf` | yes |
+| `track` | `ssx:track/alps0101` | `.toml` | (not read yet, below) |
+| `script` | `ssx:script/…` | `.luau` | (not read yet, below) |
 
 The extension of each file in an `[add]` or `[override]` entry must be one of its kind's. **Patch** marks the data
 records a `[patch]` can change field by field ([Resource Packages](Resource-Packages)).
@@ -56,15 +65,25 @@ records a `[patch]` can change field by field ([Resource Packages](Resource-Pack
 ## Kinds that change the ride
 
 Some kinds change how the game plays, not only how it looks or sounds: `tuning`, `scoring`, `event`, `drop`,
-`lighting`, `object`, `model`, `character`, `gear`, `board`, `anim` and `trick`. A server can switch these off for its
-players' own mods ([Client Mods on Servers](Client-Mods-on-Servers)).
+`lighting`, `object`, `model`, `character`, `gear`, `board`, `anim`, `trick` and `ghost` (a rival's run). A server can
+switch these off for its players' own mods ([Client Mods on Servers](Client-Mods-on-Servers)).
 
-## Strings
+## Where each kind is explained
 
-String tables are files `strings/<language>.toml` (`en`, `fr`, `de`, `es`, `it`, `ja`) at the package root; no
-manifest line names them. A key `TXT_…` replaces the game's string of that key in that language; any other key is the
-package's own (`<package>:string/<key>`). A replacement must keep the original's placeholders (`%1s`, `%2d` …) and
-button tokens (`^A^` …). At most 16 384 strings a table, a text 4 096 bytes.
+| Kinds | Page |
+|---|---|
+| `texture`, `model`, `material`, `object` | [Textures and Models](Textures-and-Models) |
+| `character`, `gear`, `board`, `store` | [Riders, Gear and Boards](Riders-Gear-and-Boards) |
+| `sky`, `lighting`, `postfx`, `particles` | [Skies, Lighting and Shaders](Skies-Lighting-and-Shaders) |
+| `sound` | [Sounds](Sounds) |
+| `music` | [Adding Music](Adding-Music) |
+| `movie` | [Movies](Movies) |
+| `ui`, `string`, `font` | [Screens, Strings and Fonts](Screens-Strings-and-Fonts), [Menu Flow](Menu-Flow) |
+| `tuning`, `scoring`, `drop`, `event` (changes) | [Data Patches](Data-Patches) |
+| `range`, `peak`, `event`, `drop`, `ghost` (added) | [Adding Events](Adding-Events) |
+| `anim`, `trick` | [Animations and Tricks](Animations-and-Tricks) |
+| `map`, `marker` | [Making a Map](Making-a-Map) |
+| `gamemode` | [Making a Gamemode](Making-a-Gamemode) |
 
 ## Not yet
 

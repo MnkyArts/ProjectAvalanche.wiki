@@ -8,7 +8,7 @@ and a small `music.toml`. A music mod can:
 - replace the menu music;
 - replace the Deadly Descent music with a looped file or with a score that follows the descent.
 
-You install it like any other mod, on the launcher's **Mods** page ([Installing Mods](Installing-Mods)).
+You install it like any other mod, on the launcher's **CONTENT** page under **Mods** ([Installing Mods](Installing-Mods)).
 
 ## Where the game plays which music
 
@@ -20,30 +20,39 @@ You install it like any other mod, on the launcher's **Mods** page ([Installing 
 
 ## 1. Prepare the files
 
-The game reads **OGG Vorbis**, **FLAC** and **WAV**. It does not read MP3, AAC / M4A or Opus, so convert those first.
-OGG Vorbis is the best choice because the files are small.
+The game reads **OGG Vorbis**, **FLAC**, **WAV**, **MP3** and **AAC** in an `.m4a` file. It does not read Opus, WMA or
+other formats, so convert those first. OGG Vorbis, MP3 and AAC keep the files small.
 
 | | Allowed |
 |---|---|
-| Format | OGG Vorbis (one audio stream, nothing else in the file), FLAC (with its MD5, which encoders write by default), WAV (8/16/24/32-bit PCM or 32-bit float) |
+| Format | OGG Vorbis (one audio stream, nothing else in the file), FLAC (with its MD5, which encoders write by default), WAV (8/16/24/32-bit PCM or 32-bit float), MP3 (Layer III, one file, not several joined), AAC-LC in `.m4a` (one track, not fragmented) |
 | Channels | mono or stereo |
 | Sample rate | 8 000 to 192 000 Hz; use 44 100 or 48 000 Hz |
 | Length | up to 30 minutes (up to 29 minutes at 48 kHz stereo) |
 | File size | up to 256 MiB |
 | File names | `A-Z a-z 0-9 _ . + -` only: **no spaces**. Use `my_song.ogg`, not `My Song.ogg` |
 
-With [FFmpeg](https://ffmpeg.org/):
+An MP3 or M4A you already have can go in as it is: rename it so the name has no spaces. To convert anything else,
+use [FFmpeg](https://ffmpeg.org/):
 
 ```text
-ffmpeg -i "My Song.mp3" -vn -ac 2 -c:a libvorbis -q:a 6 my_song.ogg
+ffmpeg -i "My Song.opus" -vn -ac 2 -c:a libvorbis -q:a 6 my_song.ogg
 ```
 
-- `-vn` matters. Without it, FFmpeg copies the MP3's cover picture into the OGG file as a video stream, and the game
-  refuses the file.
+- `-vn` matters. Without it, FFmpeg copies a cover picture into the OGG file as a video stream, and the game refuses
+  the file.
 - `-ac 2` turns a 5.1 file into stereo.
 - `-q:a 6` is about 190 kbit/s. Use 4 to 8 for a smaller or a better file.
 
-For FLAC use `-c:a flac my_song.flac`; for WAV, `-c:a pcm_s16le my_song.wav`.
+For FLAC use `-c:a flac my_song.flac`; for WAV, `-c:a pcm_s16le my_song.wav`; for MP3, `-c:a libmp3lame -b:a 192k
+my_song.mp3`; for AAC, `-c:a aac -b:a 160k my_song.m4a`.
+
+`mod check` names what it read:
+
+```text
+my-music/music/my_song.mp3: note: MP3: 2 channels at 44100 Hz, 8.00 s; 2822400 bytes decoded at 44100 Hz
+my-music/music/other_song.m4a: note: AAC (M4A): 2 channels at 48000 Hz, 8.02 s; 2829928 bytes decoded at 44100 Hz
+```
 
 ## 2. Add songs to the soundtrack
 
@@ -133,7 +142,7 @@ To hear yours more often:
   `music.toml`, it reloads within a second, and the next pick uses it. The overlay in the bottom right shows a line
   like `music (Level { drop: Some("exp_alps_vorassay_drop_3") }): 3 songs added, 0 licensed, 0 tracks, 0 scores; 0 on
   the disc's (see the log)`.
-- **To share it**, zip the folder and install the zip on the launcher's **Mods** page. The install decodes every audio file and
+- **To share it**, zip the folder and install the zip on **CONTENT → Mods**. The install decodes every audio file and
   reads every `music.toml`, and it shows each problem with its file and line.
 - **The game's log** (`game.log` in your Project Avalanche folder when the launcher started the game) says at each
   level's load what it took, and names each of your songs when it starts. From a ride with `replace = true` and a third
@@ -383,16 +392,17 @@ same length. Each minute of stereo audio takes about 20 MiB.
 
 | What you see | Why, and the fix |
 |---|---|
-| `"music/song.mp3" is not a music file (.ogg .flac .wav .toml)` | MP3 (or M4A) is not read: convert it (step 1) |
+| `"music/third.opus" is not a music file (.ogg .flac .wav .mp3 .m4a .toml)` | Opus, WMA and others are not read: convert the file (step 1) |
+| `named MP3, but its content is AAC (M4A)` | the file's extension does not match what it holds: rename it (`.m4a` here) |
 | `packet 1 is not the Vorbis identification header` | the `.ogg` holds Opus audio or a cover picture: convert it with `-vn -c:a libvorbis` |
 | `6 channels (taken: [1, 2])` | surround audio: convert it with `-ac 2` |
 | `contains ' ' (allowed: A-Z a-z 0-9 _ . + -)` | a space in the file name: rename the file |
 | ``unknown field `title`, expected one of …`` | the field names are case-sensitive: `Title`, `Artist`, `RaceIt` … |
 | `the MD5 of the audio is not stated` | a FLAC file without its checksum: convert it again with FFmpeg or `flac` |
 | `loop: [start, end] in seconds, start from 0 and below end` | `start` must be below `end` |
-| the id shows under **Ids nothing below them has** (the launcher's Mods page, BEFORE PLAY) | a typo in an `[override]` id: check it against the table above |
+| the id shows under **Ids nothing below them has** (launcher, What the game will mount) | a typo in an `[override]` id: check it against the table above |
 | your songs rarely come up | they share the pick with the game's songs: `replace = true`, or switch the game's off in the music menu |
-| no song of yours at all | the mod is switched off on the Mods page, the song is switched off in the music menu, its `drops` exclude the drop, or it is a Deadly Descent (those play their own music) |
+| no song of yours at all | the mod is switched off on **CONTENT → Mods**, the song is switched off in the music menu, its `drops` exclude the drop, or it is a Deadly Descent (those play their own music) |
 
 ## Rights
 

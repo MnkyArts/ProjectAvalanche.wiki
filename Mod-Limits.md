@@ -47,6 +47,18 @@ only top folder.
 | scripts | 256 files a side, 1 MiB each, 4 MiB in all ([Scripting Overview](Scripting-Overview)) |
 | maps | see [Making a Map](Making-a-Map) |
 | gamemodes | 256 maps |
+| sounds | [Sounds](Sounds#replacing-a-sound) |
+| music | [Adding Music](Adding-Music) |
+| skies, lighting, post-FX, particles, shader hooks | [Skies, Lighting and Shaders](Skies-Lighting-and-Shaders) |
+| riders, gear, boards | [Riders, Gear and Boards](Riders-Gear-and-Boards) |
+| movies (WebM) | a file 512 MiB; 30 minutes; 1 920 × 1 080; 60 pictures a second ([Movies](Movies)) |
+| Flash screens | a file 8 MiB; the sandbox's caps ([Screens, Strings and Fonts](Screens-Strings-and-Fonts#screens)) |
+| menu flow (`.json`) | [Menu Flow](Menu-Flow) |
+| clips | 60 s; 3 601 keys a track; a glTF file 64 MiB ([Animations and Tricks](Animations-and-Tricks)) |
+| added tricks | 3 over all packages, one an input |
+| added ranges, peaks, events | 32, 128 and 512 a package ([Adding Events](Adding-Events)) |
+| run-time overrides (`content.override`) | 256 a package ([Player Files and Images](Player-Files-and-Images)) |
+| actions | 32 a package; 64 presses and releases waiting for one frame of the scripts ([Actions](Actions)) |
 
 ## On a server
 

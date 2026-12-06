@@ -1,6 +1,9 @@
 # Client Script API
 
-Every function a client script has (API level 1). Client scripts run in the player's game: a mod's in single player,
+Every function a client script has at API level 1. A package with `api = 2` has all of them too, plus the libraries
+on [Client API Libraries](Client-API-Libraries) (`game`, `ui`, `input`, `music`, `view`, `image`, `content`, `look`,
+`screen`, `career` and, with a declaration, `files`, `rules`, `items`) and the globals `getScreen()` and `getCursor()`. The
+definitions files for your editor are on [Luau Definitions](Luau-Definitions). Client scripts run in the player's game: a mod's in single player,
 a server resource's on that server (when the server allows client scripts and the player's **Servers' Scripts**
 option is on). They see the game a frame late and can never change the ride itself.
 
@@ -28,9 +31,12 @@ The resource, timer, command, settings, JSON, storage, element and event functio
 | `getInstance(): Instance?` | `{mode, drop, state, clock}`: the event type, `ssx:drop/<name>`, countdown / running / results, the event clock in ms |
 | `getStandings(): {Standing}` | the HUD leaderboard's rows: `{rider?, name, place, value, finished}` |
 | `getContent(id): ContentInfo?` | `{id, kind, source, layer}`: which package (or the disc) provides an id |
-| `listContent(kind): {string}` | every id of a kind |
+| `listContent(kind): {string}` | every id of a kind the scripts can name (see below for the riders, gear and boards) |
 | `preloadContent(id): boolean` | starts decoding a texture, sound or marker ahead of use (64 a frame) |
 | `getGroundHeight(x, z): number?` | the height of the highest surface below that point on the level's collision |
+
+**The disc's riders, gear and boards** are in `listContent("character")`, `("gear")` and `("board")` from the
+scripts' start, at every API level, with the packages' own ids.
 
 ## Drawing
 
@@ -64,11 +70,20 @@ covering 16 stages' area. Images: at most 2 048 pixels a side, 32 held.
 | `bindKey(key, state, handler): boolean` | calls `handler(key, state)` when the key goes `"down"`, `"up"` or `"both"` |
 | `unbindKey(key, state?, handler?): boolean` | |
 
-Only keys the game never reads can be bound: F2–F8, F10–F12, the digits, the number pad (not its Enter), `b` `m` `o`
-`p` `u`, `,` `.` `/` `;` `'` `[` `]` `-` `=` `` ` `` `\`, Insert, Pause and Scroll Lock. In the API they are named
-`"f2"`, `"0"`, `"num_0"`, `"num_add"`, `"num_sub"`, `"num_mul"`, `"num_div"`, `"num_dec"`, `"b"`, `","`, `"insert"`,
-`"pause"`, `"scroll"` and so on. No key reaches a script while the chat or the on-screen keyboard is open. At most 64
-binds per package.
+Only keys the game never reads can be bound: F2–F8, F10–F12, the digits, the number pad but 2, 4, 5, 6, 8 and its
+Enter, `b` `m` `o` `p` `u`, `,` `.` `/` `;` `'` `[` `]` `-` `=` `` ` `` `\`, Insert, Pause and Scroll Lock. In the API
+they are named `"f2"`, `"0"`, `"num_0"`, `"num_add"`, `"num_sub"`, `"num_mul"`, `"num_div"`, `"num_dec"`, `"b"`, `","`,
+`"insert"`, `"pause"`, `"scroll"` and so on. No key reaches a script while the chat or the on-screen keyboard is open.
+At most 64 binds per package.
+
+**Changed in 0.4.3:** Num 8, Num 4, Num 6, Num 2 and Num 5 (`"num_8"`, `"num_4"`, `"num_6"`, `"num_2"`, `"num_5"`)
+are no longer bindable: the game reads them in a ride, as the right stick and its click. `bindKey` and `unbindKey`
+refuse them with the reason (`"num_8" is not a key scripts may bind: the game reads Numpad 8 as the right stick (up) in
+a ride`), `onClientKey` never gets them, and `mod check` reports a call that names one. Bind another key, or declare an
+[action](Actions) the player binds.
+
+For controls in a ride that the player chooses (any key, and a pad button), declare [actions](Actions) instead
+(API level 2): the player binds them on a Controls page in your package's menu.
 
 ## Markers
 
@@ -80,6 +95,29 @@ binds per package.
 The local rider hitting a marker raises `onClientMarkerHit(rider, forward)` on it: a sphere or cylinder when entered,
 a ring or gate at each crossing (`forward` along its heading). At most 256 markers per package and 1 024 per level;
 a new level removes the last level's markers.
+
+### Marker files
+
+A `marker` id is a `marker.toml` of your package (`[add] "marker/gate" = "markers/gate.toml"`) or a built-in shape
+(`ava:marker/ring`, `cylinder`, `arrow`, `chevron`, `beam`, `gate`). Its keys, all optional but the look:
+
+| Key | Value | Default |
+|---|---|---|
+| `shape` | `ring`, `cylinder`, `arrow`, `chevron`, `beam` or `gate` (a built-in mesh, 1 m, scaled by `size`) | one of `shape` and `model` |
+| `model` | a `model` id (its first level of detail is drawn) | |
+| `size` | 0.1 to 100 (metres; also the size of the hit) | 4 |
+| `color` | `"#RRGGBB"`, `"#RRGGBBAA"`, or `[r, g, b]` / `[r, g, b, a]` of 0 to 255 | white |
+| `glow` | 0 to 8: how far above full brightness the colour is lit | 0 |
+| `facing` | `world` (its heading in the world) or `camera` (turned towards the camera about the up axis) | `world` |
+| `draw_distance` | 1 to 5 000 (metres from the camera) | 500 |
+| `icon` | a `texture` id, drawn on the HUD over the marker | none |
+| `sound` | a `sound` id, played when the rider passes it | none |
+| `hit` | `none`, `sphere`, `cylinder`, `ring` or `gate` | `ring` for a ring, `gate` for a gate, `cylinder` for a cylinder, else `sphere` |
+| `[animation]` `spin` | −720 to 720 (degrees a second about the up axis) | 0 |
+| `[animation]` `bob`, `bob_period` | 0 to 10 (metres up and down); 0.1 to 60 (seconds) | 0; 2 |
+| `[animation]` `pulse`, `pulse_period` | 0 to 1 (its size ± that share); 0.1 to 60 (seconds) | 0; 1 |
+
+A key it does not know, or a value out of its range, is an error at its line in `mod check`.
 
 ## Types
 
