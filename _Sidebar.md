@@ -46,7 +46,9 @@
 - [Screens, Strings and Fonts](Screens-Strings-and-Fonts)
 - [Menu Flow](Menu-Flow)
 - [Data Patches](Data-Patches)
+- [Overriding Game Scripts](Overriding-Game-Scripts)
 - [Adding Events](Adding-Events)
+- [Riding the Intimidator](Riding-the-Intimidator)
 - [Animations and Tricks](Animations-and-Tricks)
 - [Making a Map](Making-a-Map)
 - [Making a Gamemode](Making-a-Gamemode)
@@ -62,9 +64,13 @@
 - [Career and Rules](Career-and-Rules)
 - [Player Files and Images](Player-Files-and-Images)
 - [Model Views](Model-Views)
+- [Rendered Textures](Rendered-Textures)
 - [Run-Time Items](Run-Time-Items)
 - [Item Looks](Item-Looks)
+- [Front End and HUD Reads](Front-End-and-HUD-Reads)
 - [Disc Screens from Scripts](Disc-Screens-from-Scripts)
+- [Placing in the World](Placing-in-the-World)
+- [Hidden Game Screens](Hidden-Game-Screens)
 
 **Mods and servers**
 - [Client Mods on Servers](Client-Mods-on-Servers)

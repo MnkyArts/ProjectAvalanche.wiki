@@ -2,10 +2,14 @@
 
 Every function a client script has at API level 1. A package with `api = 2` has all of them too, plus the libraries
 on [Client API Libraries](Client-API-Libraries) (`game`, `ui`, `input`, `music`, `view`, `image`, `content`, `look`,
-`screen`, `career` and, with a declaration, `files`, `rules`, `items`) and the globals `getScreen()` and `getCursor()`. The
+`screen`, `career`, `equipment`, `hud`, `place`, `hint`, `movie` and, with a declaration, `files`, `rules`, `items`) and the globals `getScreen()`
+and `getCursor()`. The
 definitions files for your editor are on [Luau Definitions](Luau-Definitions). Client scripts run in the player's game: a mod's in single player,
 a server resource's on that server (when the server allows client scripts and the player's **Servers' Scripts**
-option is on). They see the game a frame late and can never change the ride itself.
+option is on). They see the game a frame late and can never change the ride itself. A server's scripts can (their
+orders and scene, [Server Script API](Server-Script-API#riders-rounds-and-instances-orders)): a client script sees
+the outcome — the rider's new place, a freeze, a launch with another rider, the level's new lighting — like any
+other change of the game.
 
 The resource, timer, command, settings, JSON, storage, element and event functions are the same as on the server
 ([Server Script API](Server-Script-API)), with these differences:
@@ -26,17 +30,25 @@ The resource, timer, command, settings, JSON, storage, element and event functio
 | Function | What |
 |---|---|
 | `getLocalRider(): Element?` | the player's rider, or `nil` with no level up |
-| `getRiders(): {Element}` | the local rider, then the race's computer riders, then the named ghosts (Explore's rival ghosts, a server's riders) |
-| `getRiderState(rider): RiderState?` | `name`, `position` and `isLocal` for every rider; for the local rider also `velocity` and `speed` (m/s), `air`, `grind`, `trick` (the running trick's name), `score`, `health` (0 to 1) and `finished` |
+| `getRiders(): {Element}` | the local rider, then the race's other riders (its computer riders and Explore's rival ghosts, each once), a server's riders |
+| `getRiderState(rider): RiderState?` | `name`, `position` and `isLocal` for every rider; for the local rider also `velocity` and `speed` (m/s), `air`, `grind`, `trick` (the running trick's name), `score`, `health` (0 to 1) and `finished`. Another rider's state is `nil` while the game does not show that rider (see below), unless the package declares `view` |
 | `getInstance(): Instance?` | `{mode, drop, state, clock}`: the event type, `ssx:drop/<name>`, countdown / running / results, the event clock in ms |
 | `getStandings(): {Standing}` | the HUD leaderboard's rows: `{rider?, name, place, value, finished}` |
 | `getContent(id): ContentInfo?` | `{id, kind, source, layer}`: which package (or the disc) provides an id |
 | `listContent(kind): {string}` | every id of a kind the scripts can name (see below for the riders, gear and boards) |
 | `preloadContent(id): boolean` | starts decoding a texture, sound or marker ahead of use (64 a frame) |
-| `getGroundHeight(x, z): number?` | the height of the highest surface below that point on the level's collision |
+| `getGroundHeight(x, z): number?` | the height of the highest surface below that point on the level's collision. **API level 2 with `[permissions] view = true`** ([Mod Permissions](Mod-Permissions)): it reads the course where the game hides it |
+
+**Riders the game does not show.** The game draws another rider, its trail and its name over its head only while the
+rider is shown: not a rival ghost before the start's ready gate, not any rider while the game draws no world or in a
+scene it is not in, not the own ghost right on the player, and on a server with more than four riders not a rider
+drawn as a rival ghost beyond about 100 m or off screen for 2 s. Offline a race's rivals are drawn at any distance.
+While a rider is not shown, `getRiderState` gives `nil` for it and `setCameraTarget` refuses it; a package that
+declares `view` reads and follows every rider.
 
 **The disc's riders, gear and boards** are in `listContent("character")`, `("gear")` and `("board")` from the
-scripts' start, at every API level, with the packages' own ids.
+scripts' start, at every API level, with the packages' own ids. So are **the disc's game objects, particle systems and
+movies** (`listContent("object")`, `("particles")`, `("movie")`), whether or not a package adds any.
 
 ## Drawing
 
@@ -53,13 +65,16 @@ Draws are kept until the next frame's.
 Per frame at most 1 024 draw calls for all scripts and 512 per package, 2 048 glyphs, and rectangles and images
 covering 16 stages' area. Images: at most 2 048 pixels a side, 32 held.
 
+At API level 2, `draw.text` also cuts a line to a band (`clipX`, `clipW`) and `draw.toFront()` draws your package
+over the others: [Drawing at level 2](Client-API-Libraries#drawing-at-level-2).
+
 ## Sound, music, camera, messages
 
 | Function | What |
 |---|---|
 | `playSound(id, position?): boolean` | a sound id, at a point in the world if given. 32 a frame for all scripts, 8 per package; at most 8 positioned sounds and 32 package sounds at once |
 | `playMusic(id): boolean` | plays a song in place of the level's licensed music (once a second per package); refused on a Deadly Descent |
-| `setCameraTarget(rider?): boolean` | the camera follows another rider of `getRiders`; `nil` gives the player's own camera back |
+| `setCameraTarget(rider?): boolean` | the camera follows another rider of `getRiders`; `nil` gives the player's own camera back. `false` for a rider the game does not show (see [The game](#the-game)), and the camera comes back to the player when the rider it follows stops being shown, unless the package declares `view` |
 | `fadeCamera(fadeIn, seconds?, color?): boolean` | fades the screen to a colour (`fadeIn = false`) or back (0 to 60 s) |
 | `showHudMessage(title, text, seconds?): boolean` | the HUD's message panel for 0.5 to 30 s (title 256 bytes, text 1 024); once a second per package; `false` while the game's own message is up |
 
@@ -82,15 +97,25 @@ refuse them with the reason (`"num_8" is not a key scripts may bind: the game re
 a ride`), `onClientKey` never gets them, and `mod check` reports a call that names one. Bind another key, or declare an
 [action](Actions) the player binds.
 
-For controls in a ride that the player chooses (any key, and a pad button), declare [actions](Actions) instead
-(API level 2): the player binds them on a Controls page in your package's menu.
+For controls that the player chooses (any key, and a pad button), in a ride and on the game's screens, declare
+[actions](Actions) instead (API level 2): the player binds them on a Controls page in your package's menu.
+
+At API level 2 a script also gets the menus' keys, the pads' buttons and the mouse, and can hold the menu keys from the
+game's menus for a menu it draws itself (`captureMenuKeys`): [Keys at level 2](Client-API-Libraries#keys-at-level-2).
+Level 1's list above stays as it is.
 
 ## Markers
 
 | Function | What |
 |---|---|
-| `createMarker(id, position, options?): Element` | a marker of a `marker` id in the level that is up: `options` `heading` (degrees), `size` (0.1 to 100 m), `color`, `visible` |
-| `setMarkerPosition`, `getMarkerPosition`, `setMarkerColor`, `setMarkerVisible` | change your own markers |
+| `createMarker(id, position, options?): Element` | a marker of a `marker` id in the level that is up: `options` `heading` (degrees), `size` (0.1 to 100 m), `color`, `visible`. **API level 2 with `[permissions] view = true`** |
+| `setMarkerPosition(marker, position): boolean` | moves your own marker. **API level 2 with `[permissions] view = true`** |
+| `getMarkerPosition`, `setMarkerColor`, `setMarkerVisible` | read or change your own markers (and read a server's) |
+
+A package's own markers are drawn unlit and through the fog, so in the dark or a whiteout they can show where the
+course is: they need `view` ([Mod Permissions](Mod-Permissions)), and a server lets a player's mod have them only
+where its `client_mods` policy is `"any"`. A server's own markers (the [Server Script API](Server-Script-API)'s
+`createMarker`) need nothing: every player on it sees them alike.
 
 The local rider hitting a marker raises `onClientMarkerHit(rider, forward)` on it: a sphere or cylinder when entered,
 a ring or gate at each crossing (`forward` along its heading). At most 256 markers per package and 1 024 per level;

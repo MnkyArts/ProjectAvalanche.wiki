@@ -58,9 +58,39 @@ The map's id is `slope:map/course`.
 | `lighting` | no | a lighting preset of the disc: `ssx:lighting/<name>` |
 | `sky` | no | a `sky` id |
 | `postfx` | no | a post-processing preset of the disc: `ssx:postfx/<name>` |
-| `music` | no | a disc song (`ssx:music/licensed/<id>`) or a package's song or playlist |
+| `music` | no | a disc song (`ssx:music/licensed/<id>`) or a package's song or playlist ([Music](#music)) |
+| `music_play` | no | `"loop"` (the default), `"once"`, `"session"` or `"day"`; needs `music` |
+| `music_draw` | no | `"RaceIt"`, `"TrickIt"`, `"SurviveIt"` or `"none"`: what the rides pick from the soundtrack |
 | `time_limit_s` | no | above 0, at most 3599.999 |
 | `intro` | no | `"spawn"` (the default): the ride starts at the spawn |
+
+### Music
+
+Without `music`, a ride on your map plays what an event of its mode plays: a race or trick ride picks songs from the
+soundtrack, a free ride plays none (as in the game, where a free-ride event has no music). `music_draw` changes that:
+`"RaceIt"`, `"TrickIt"` or `"SurviveIt"` picks from the soundtrack as such an event does (the game's own Explore drops
+play it that way), `"none"` plays nothing.
+
+`music` names a song or a playlist. How it plays is `music_play`:
+
+| `music_play` | The map's music |
+|---|---|
+| `"loop"` (default) | plays for the whole ride, over and over; nothing else plays |
+| `"once"` | opens the first ride on the map ever, in each profile; then the ride picks as without `music` |
+| `"session"` | opens the first ride on the map since the game started |
+| `"day"` | opens the first ride on the map of the day (your PC's date) |
+
+```toml
+music = "my-map:music/theme"
+music_play = "day"
+music_draw = "TrickIt"     # a free-ride map: after the theme, the Trick It soundtrack
+```
+
+The opener plays once, then the soundtrack goes on (or, with `music_draw = "none"` on a free-ride map, nothing). It does
+not play when the player has switched it off in the music menu. The profile remembers `once` and `day` under the map's
+id in `<profile>.mods.toml` from the moment the song starts. `mod check` refuses `music_play` without `music`, and
+`music_draw` with a looping `music` (nothing is picked then). More on openers:
+[Adding Music](Adding-Music#a-song-that-opens-the-ride).
 
 ## The scene
 

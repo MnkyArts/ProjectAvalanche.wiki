@@ -38,14 +38,20 @@ XP and level (1 and up); `items` are the ids of the items the player owns. At mo
 |---|---|---|
 | `career.setCredits(credits)` | 0 to 2 147 483 647 | sets the balance |
 | `career.addCredits(amount)` | −2 147 483 648 to 2 147 483 647 | moves the balance |
-| `career.setRiderXp(rider, xp)` | a `ssx:character/…` id or `nil` (the equipped rider); 0 to 2 147 483 647 | raises the rider's XP to it (XP only grows) |
-| `career.setRiderLevel(rider, level)` | a rider id or `nil`; 1 to 15 | gives the rider that level's XP; 11 to 15 only with the title update's data |
+| `career.setRiderXp(rider, xp)` | a `ssx:character/…` id or `nil` (the equipped rider); 0 to 2 147 483 647 | sets the rider's XP; below the rider's XP the rider is lowered (see below) |
+| `career.setRiderLevel(rider, level)` | a rider id or `nil`; 1 to 15 | gives the rider that level's XP, lower or higher; 11 to 15 only with the title update's data |
 | `career.buyLevel(rider)` | a rider id or `nil` | buys the rider's next level, as the game sells levels 11 to 15 |
 | `career.grantItem(id)` | a rider, gear or board id | gives it to the player |
 | `career.removeItem(id)` | a rider, gear or board id | takes it away without a refund (not while it is worn) |
 | `career.equip(id, slot)` | an owned item or a rider; a slot 0 to 15 (0 when left out) | equips it as the equipment screen does |
 | `career.buy(id)` | an item or rider the store offers now | buys it at the store's price |
 | `career.sell(id)` | an owned item | sells it as the store does |
+
+**Lowering a rider.** A lower XP or level starts the rider again from nothing and brings them up to it the way the
+game levels a rider: the store offers that level's items from its next restock, the rider list and the equipment
+screen show the new level, and riding raises it again as usual. What the player owns stays owned (items bought at a
+higher level too), and so do the badges for the levels reached. Levels 11 to 15 the player bought are kept up to the
+new level and the one after it; a bought level above that is given up and not paid back.
 
 `buy`, `equip` and `removeItem` also take an item a package made ([Run-Time Items](Run-Time-Items)).
 
@@ -84,7 +90,7 @@ error.
 
 | Name | Value | The game's | Does | Changes the ride |
 |---|---|---|---|---|
-| `credits.neverSpent` | boolean | `false` | buying costs nothing | no |
+| `credits.neverSpent` | boolean | `false` | buying costs nothing: anything can be bought, the balance stays as it is | no |
 | `mods.kept` | boolean | `false` | the game's own Mods (the equipment you take on a run) are not used up by a run | no |
 | `store.rarityFloor` | whole number 0 to 4 | 0 | the lowest rarity the store's new stock has | no |
 | `gear.neverWears` | boolean | `false` | gear is never worn out or used up | yes |

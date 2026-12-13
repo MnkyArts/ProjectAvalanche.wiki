@@ -21,7 +21,8 @@ All of this needs API level 2. Only the player's files need a declaration.
 | `<package>:view/<n>` | a live 3-D view | `view.new` ([Model Views](Model-Views)) |
 
 A name of a generated image is made of `[a-z0-9_.-]` segments separated by `/`. These ids work wherever an id of their
-kind does: `draw.image` and the menus' pictures take every image id, `music.play` a user song,
+kind does: `draw.image` and the menus' pictures take every image id (a user movie's id draws the movie's first
+picture), `music.play` a user song,
 `content.override` a user file or a generated image as its source.
 
 ## The player's files (`files`)
@@ -52,13 +53,21 @@ files in by hand; the script sees them at its next `files.list`.
 | Function | Returns | What |
 |---|---|---|
 | `files.pick(options, done)` | `true` | opens the system's file dialog, titled `<package>: <title>`. `options`: `kind` (required), `title` (128 bytes). Later `done(id, nil)` with the new file's id, or `done(nil, why)` |
-| `files.list(kind)` | `{UserFile}` | the files of that kind, sorted by name: `{ id, name, bytes }`; at most 1 024 |
+| `files.list(kind)` | `{UserFile}` | the files of that kind, sorted by name: `{ id, name, bytes, title?, artist? }`; at most 1 024. A song's `title` is its tag's title, else its name; `artist` its tag's artist, else `nil` |
 | `files.rename(id, name)` | the new id | refused when the name is taken or the file is in use by an override |
 | `files.remove(id)` | `true` | deletes the file; refused while an override uses it |
 | `files.openFolder(kind?)` | `true` | shows the package's folder (or the kind's) in the system's file manager |
 
+**Songs' tags.** The game reads a song's title and artist from its tags: ID3v2 (MP3), the iTunes items (M4A), Vorbis
+comments (Ogg) and FLAC's comment block; a WAV keeps its name. At most 1 MiB of a file is read for them; a text is
+kept when it is one line of 1 to 256 bytes without control or direction characters. A text that breaks the rule, or a
+damaged tag, leaves the file's name as its title and puts the reason in your package's output:
+`files: c.mp3: its title tag is not used (a title holds the control or format character U+0007 at byte 3)`. One listing
+reads the tags of at most 128 new or changed songs; a bigger folder gets its titles over the next listings.
+
 **A pick.** The game copies the picked file into the folder and checks the copy as the game would use it: a picture
-decoded whole (at most 4 096 × 4 096, 256 MiB), a sound decoded to its end (at most 30 minutes, 192 kHz, 256 MiB), a
+decoded whole (at most 4 096 × 4 096, 256 MiB; a larger one up to 16 384 a side and 256 MiB as pixels is **scaled
+down** to 4 096 on its longer side and kept as a PNG, the player's own file untouched), a sound decoded to its end (at most 30 minutes, 192 kHz, 256 MiB), a
 movie decoded to its end in the sandboxed movie decoder (AV1 and Vorbis in WebM, at most 1 920 × 1 080, 30 minutes,
 512 MiB). Only then is it named after the picked file (`Sunset Picture.png` becomes `sunset_picture`, a taken name
 `sunset_picture-2`). A refusal says why: `not a file of the kind image (.png, .jpg, .jpeg)`,
@@ -74,6 +83,7 @@ read again at most once a second.
 | `content.override(id, source)` | `true` | replaces `id` with `source` while the package runs |
 | `content.clearOverride(id)` | `boolean` | gives `id` back; `false` when the package held no override of it |
 | `content.setMoviePaused(id, paused)` | `true` | holds the movie in the menus' background slot on its picture, or lets it play |
+| `content.setGraded(id, graded)` | `true` | `false`: the menus' background drawn as it is, without the menus' colour grading; `true`: graded again |
 
 `id` is a **presentation id**: a texture, a sound, a song, a movie, or the menus' background slot
 `ava:movie/fe_background`. Ids the ride reads (models, objects, records) are refused (`not presentation`).
@@ -92,6 +102,12 @@ The source must be your package's own: another package's id, a path or a file th
 server whose policy keeps client mods off they are refused, with a note in your package's output.
 
 `content.setMoviePaused` works only on `ava:movie/fe_background` and only for the package whose override fills it.
+
+`content.setGraded` works on `ava:movie/fe_background` and `ssx:texture/frontend/textures/fe_background`, only for the
+package whose override fills it, and ends with that override. The menus grade their whole picture (exposure, bloom,
+tone map, colour cube); with `false` the player's picture keeps its own colours (a pixel on screen is the picture's
+pixel), while the globe, its atmosphere, the mountains and the clouds are still graded and drawn over it. The disc's
+own background is always graded.
 
 ## Generated images (`image.new`)
 

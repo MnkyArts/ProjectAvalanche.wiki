@@ -99,6 +99,48 @@ The events themselves are on [Events and Messages](Events-and-Messages).
 
 A rider hits a marker along its path between two server ticks, so a fast rider cannot pass through one.
 
+## Riders, rounds and instances: orders
+
+Each returns `true`, or `false` and the reason, at once; the instance carries the order out after the tick and may
+still refuse it when it moved since, and the player's game may refuse what it carries out itself (a place with no
+ground, a rider it cannot name). How each order you were given `true` for ended comes to your resource alone as
+`onWorldOrder`:
+
+```lua
+addEventHandler("onWorldOrder", root, function(call, player, instance, done, reason)
+    -- call: "spawnRider", "setLighting", …; player / instance: the ones the order named (nil where none or gone)
+    if not done then print(call .. " was not carried out: " .. reason) end
+end)
+```
+
+| Function | What |
+|---|---|
+| `spawnRider(player, position, heading?): (boolean, string?)` | restarts the player's ride at a place, facing `heading` degrees (0 faces +z, 90 +x); the game puts it on the ground there and refuses a place without ground or in a death volume. Not in a round's countdown, not while its run is under way (a round's run starts at its start) |
+| `respawnRider(player): (boolean, string?)` | restarts the ride at the level's start; a running round's run starts over there, its GO the round's countdown after the rider is back at its start |
+| `freezeRider(player, frozen?): (boolean, string?)` | holds the rider where it is (`false` lets it go); leaving the level or a new round ends it |
+| `setRiderCharacter(player, id): (boolean, string?)` | the player's game leaves the level and launches it again with that rider (`ssx:character/zoe`, a package's rider); not during a round's run |
+| `startCountdown(instance): (boolean, string?)` | forms the round now from its lobby, whatever its wait and players (one present), its loading then waiting for their levels as a round's does; from its loading starts the round with the riders whose level is up |
+| `setPlayerInstance(player, instance): (boolean, string?)` | moves the player to another instance: its game leaves the level and launches the other's; one player every 2 s |
+| `createInstance(options?, level…): (Element?, string?)` | privileged: makes an instance — `options` `{mode?, capacity?, gamemode?}` (`mode` freeride, race, trick, survive or death), the levels as `server.toml` names them (a drop or a map id); checked as the server's own configuration is. Your resource's stop takes it down (its players go to the first instance with room) |
+
+## The scene
+
+An instance's lighting, sky, weather and post-FX while its level runs: every player of the instance sees it, one who
+joins later too, and the next round's level starts with the map's own again. `nil` takes your resource's change back;
+another resource's change set later stays on top.
+
+| Function | What |
+|---|---|
+| `setLighting(instance, id?, blend?): (boolean, string?)` | a lighting preset of the disc (`ssx:lighting/night_clear_lighting`), blended in over `blend` seconds (0–60) |
+| `setPostFx(instance, id?, blend?): (boolean, string?)` | a post-FX preset of the disc (`ssx:postfx/night_clear_postfx`) |
+| `setSky(instance, id?): (boolean, string?)` | a sky (a package's `sky` id, or `ava:sky/scattering`) |
+| `setWeather(instance, weather?): (boolean, string?)` | `{precipitation? (0–1), windSpeed? (0–20), windDirection? (a unit vector)}` on the level's weather |
+
+Limits a second: 4 scene changes a resource (8 an instance), 16 rider orders (32 all resources), 2 placements of one
+rider, 8 moves (16), one instance made (4 alive a resource, 8 in all); 16 orders a player's game has not answered yet.
+In a gamemode played alone the same calls act on the level and its one player (`setRiderCharacter` launches the map
+again with the rider); `createInstance` and `setPlayerInstance` answer `false` with the reason.
+
 ## Sounds and notices
 
 | Function | What |
@@ -129,6 +171,7 @@ Each needs its right granted by the operator ([Script Permissions](Script-Permis
 | `mutePlayer(player, seconds?, reason?): (boolean, string?)` | mutes the player's chat |
 | `startResource(name)`, `stopResource(name)`, `restartResource(name)`: `(boolean, string?)` | as the console's commands |
 | `executeCommand(line): (boolean, string?)` | runs a console line; needs the line's `command.<word>` right too |
+| `createInstance(options?, level…)` | see [orders](#riders-rounds-and-instances-orders): denied unless the operator grants `function.createInstance` |
 
 Per tick at most one kick, ban and mute per player and 16 resource or command orders.
 

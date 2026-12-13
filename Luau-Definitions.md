@@ -8,9 +8,9 @@ the command line before you pack.
 
 | Your package | Its scripts' file |
 |---|---|
-| `api = 1`, client scripts | `ssx-api1-client.d.luau` (written by `mod new … --template script`) |
+| `api = 1`, client scripts | `ssx-api1-client.d.luau` |
 | `api = 1`, server scripts | `ssx-api1-server.d.luau` (written by the `gamemode` and `scoreboard` templates) |
-| `api = 2`, client scripts | `ssx-api2-client.d.luau` (written by `mod new … --template menu`), below |
+| `api = 2`, client scripts | `ssx-api2-client.d.luau` (written by `mod new … --template menu`; the `script` template's declares `view`), below |
 | `api = 2`, server scripts | `ssx-api2-server.d.luau` |
 
 **`ssx-assets mod defs <folder>`** writes your package's own files into `<folder>/types/`, one for each side its
@@ -67,7 +67,7 @@ declare extern type LatentHandle with
 end
 
 export type NetValue = nil | boolean | number | string | Element | { [any]: any }
-export type BindableKey = "f2" | "f3" | "f4" | "f5" | "f6" | "f7" | "f8" | "f10" | "f11" | "f12" | "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "num_0" | "num_1" | "num_3" | "num_7" | "num_9" | "num_add" | "num_sub" | "num_mul" | "num_div" | "num_dec" | "b" | "m" | "o" | "p" | "u" | "," | "." | "/" | ";" | "'" | "[" | "]" | "-" | "=" | "`" | "\\" | "insert" | "pause" | "scroll"
+export type BindableKey = "f2" | "f3" | "f4" | "f5" | "f6" | "f7" | "f8" | "f10" | "f11" | "f12" | "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "num_0" | "num_1" | "num_3" | "num_7" | "num_9" | "num_add" | "num_sub" | "num_mul" | "num_div" | "num_dec" | "b" | "m" | "o" | "p" | "u" | "," | "." | "/" | ";" | "'" | "[" | "]" | "-" | "=" | "`" | "\\" | "insert" | "pause" | "scroll" | "del" | "up" | "down" | "left" | "right" | "enter" | "bksp" | "dp_up" | "dp_down" | "dp_left" | "dp_right" | "pad_a" | "pad_b" | "pad_x" | "pad_y" | "pad_lb" | "pad_rb" | "pad_view" | "pad_menu" | "pad_ls" | "pad_rs" | "a" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "n" | "q" | "r" | "s" | "t" | "v" | "w" | "x" | "y" | "z" | "space" | "mouse1" | "mouse2" | "mouse3" | "wheel_up" | "wheel_dn" | "f1"
 export type LatentStatus = { total: number, sent: number, percent: number }
 export type Vec3 = { x: number, y: number, z: number }
 export type RiderState = { name: string, position: Vec3, velocity: Vec3?, speed: number?, air: boolean?, grind: boolean?, trick: string?, score: number?, health: number?, finished: boolean?, isLocal: boolean }
@@ -79,7 +79,6 @@ export type ServerStanding = { rider: Element?, name: string, place: number, sta
 export type ServerRiderState = { name: string, number: number, progress: "joined" | "dressed" | "loaded" | "ready" | "away", status: "joining" | "loading" | "intro" | "riding" | "away" | "spectating" | "finished", ping: number, position: Vec3?, velocity: Vec3?, speed: number?, split: number?, clock: number?, points: number?, finished: boolean }
 export type MarkerOptions = { heading: number?, size: number?, color: number?, visible: boolean? }
 export type ServerMarkerOptions = { heading: number?, size: number?, color: number?, visible: boolean?, instance: Element? }
-export type TextOptions = { size: number?, align: ("left" | "center" | "right")?, shadow: boolean? }
 export type GameState = { state: "boot" | "main_menu" | "menu" | "loading" | "ride" | "paused" | "results", view: string?, session: boolean, event: string? }
 export type Screen = { width: number, height: number, stageX: number, stageY: number, stageWidth: number, stageHeight: number }
 export type Point = { x: number, y: number }
@@ -87,7 +86,11 @@ export type RiderProfile = { id: string, name: string, xp: number, level: number
 export type Profile = { credits: number, riders: { RiderProfile }, items: { string } }
 export type MusicOptions = { from: number?, fade: number? }
 export type MusicState = { id: string, position: number, length: number, playing: boolean, volume: number, held: boolean }
-export type PadState = { input: "keyboard" | "pad", kind: "none" | "xbox" | "playstation" | "nintendo" | "other" }
+export type TextOptions = { size: number?, align: ("left" | "center" | "right")?, shadow: boolean?, clipX: number?, clipW: number? }
+export type PadState = { input: "keyboard" | "pad", kind: "none" | "xbox" | "playstation" | "nintendo" | "other", sticks: PadSticks?, triggers: PadTriggers? }
+export type PadSticks = { left: StickAxes, right: StickAxes }
+export type StickAxes = { x: number, y: number }
+export type PadTriggers = { left: number, right: number }
 export type UserFile = { id: string, name: string, bytes: number }
 export type PickOptions = { kind: "image" | "audio" | "movie", title: string? }
 export type ViewCamera = { yaw: number?, pitch: number?, distance: number?, target: Vec3? }
@@ -95,13 +98,20 @@ export type ViewOptions = { rider: string?, suit: string?, board: string?, gear:
 export type RenderOptions = { name: string, width: number, height: number, rider: string?, suit: string?, board: string?, gear: NetValue?, item: string?, model: string?, material: string?, object: string?, anim: string?, hold: number?, lighting: string?, camera: ViewCamera? }
 export type ScreenRect = { x: number, y: number, width: number, height: number }
 export type ScreenAnchor = { stage: ScreenRect, window: ScreenRect?, visible: boolean, alpha: number, kind: "clip" | "list" | "grid" | "text" | "shape" | "bitmap", transition: "entering" | "shown" | "leaving", item: number?, cell: ScreenRect? }
+export type ScreenOpenOptions = { back: string?, message: string? }
 export type ItemSpec = { name: string, base: string, title: string, rarity: number, level: number?, stats: NetValue?, rider: string?, textures: NetValue?, look: NetValue? }
 export type ItemUpdate = { id: string, title: string?, textures: NetValue?, look: NetValue? }
 export type ItemTexture = { material: string, param: "diffuseTexture" | "normalTexture" | "specularTexture" | "ambOcclusionTexture", image: string }
 export type ItemStat = { stat: number, value: number }
-export type RestockRequest = { kind: number, rarity: number?, level: number?, slot: number?, rider: string? }
+export type RestockRequest = { kind: number, rarity: number?, level: number?, slot: number?, rider: string?, base: string?, stats: NetValue? }
 export type ItemInfo = { id: string, title: string, base: string, kind: number, slot: number, level: number, rarity: number, cost: number, stats: { ItemStat }, rider: string?, owned: boolean, equipped: boolean, offered: boolean }
 export type ActionBinding = { key: string?, keyName: string?, pad: string?, padName: string? }
+export type EquipmentState = { step: "rider" | "gear" | "inventory" | "ready" | "advance" | "inventory_ready" | "movies" | "hint", rider: string?, kind: number?, slot: number, items: { string }, store: { string }, inventory: { string }, focus: EquipmentFocus?, event: EquipmentEvent? }
+export type EquipmentFocus = { list: "items" | "store" | "inventory", index: number, id: string }
+export type EquipmentEvent = { id: string, drop: string, mode: string }
+export type Loadout = { rider: string, worn: { WornItem } }
+export type WornItem = { kind: number, slot: number, id: string }
+export type ItemRecord = { id: string, title: string, kind: number, slot: number, level: number, rarity: number, cost: number, stats: { ItemStat }, rider: string?, owned: boolean, equipped: boolean, offered: boolean }
 export type OnClientResourceStartHandler = () -> ()
 export type OnClientResourceStopHandler = () -> ()
 export type OnClientElementDataChangeHandler = (key: string, old: NetValue, new: NetValue) -> ()
@@ -120,7 +130,10 @@ export type OnClientCareerResultHandler = (id: number, ok: boolean, value: numbe
 export type OnClientMovieCallHandler = (movie: string, name: string, ...NetValue) -> ()
 export type OnClientMovieResultHandler = (id: number, ok: boolean, value: NetValue, reason: string?) -> ()
 export type OnClientAnchorChangeHandler = (movie: string, path: string, anchor: ScreenAnchor?, reason: string?) -> ()
+export type OnClientScreenOpenedHandler = (id: number, ok: boolean, reason: string?) -> ()
 export type OnClientActionHandler = (action: string, down: boolean) -> ()
+export type OnClientTrickUpdateHandler = (name: string, tier: number, points: number, combo: number) -> ()
+export type OnClientComboEndHandler = (success: boolean, trickPoints: number, bonusPoints: number, totalPoints: number, combo: number) -> ()
 
 declare extern type Image with
     function setPixels(self, pixels: any): boolean
@@ -167,7 +180,7 @@ declare function getElementData(element: Element, key: string): NetValue
 declare function hasElementData(element: Element, key: string): boolean
 declare function removeElementData(element: Element, key: string): boolean
 declare function addEvent(name: string, remote: boolean?): boolean
-declare addEventHandler: ((name: "onClientResourceStart", element: Element, handler: OnClientResourceStartHandler, propagate: boolean?) -> boolean) & ((name: "onClientResourceStop", element: Element, handler: OnClientResourceStopHandler, propagate: boolean?) -> boolean) & ((name: "onClientElementDataChange", element: Element, handler: OnClientElementDataChangeHandler, propagate: boolean?) -> boolean) & ((name: "onClientRender", element: Element, handler: OnClientRenderHandler, propagate: boolean?) -> boolean) & ((name: "onClientKey", element: Element, handler: OnClientKeyHandler, propagate: boolean?) -> boolean) & ((name: "onClientRiderLand", element: Element, handler: OnClientRiderLandHandler, propagate: boolean?) -> boolean) & ((name: "onClientTrick", element: Element, handler: OnClientTrickHandler, propagate: boolean?) -> boolean) & ((name: "onClientMarkerHit", element: Element, handler: OnClientMarkerHitHandler, propagate: boolean?) -> boolean) & ((name: "onClientMenuOpen", element: Element, handler: OnClientMenuOpenHandler, propagate: boolean?) -> boolean) & ((name: "onClientMenuClose", element: Element, handler: OnClientMenuCloseHandler, propagate: boolean?) -> boolean) & ((name: "onClientMenuRowInput", element: Element, handler: OnClientMenuRowInputHandler, propagate: boolean?) -> boolean) & ((name: "onClientStateChange", element: Element, handler: OnClientStateChangeHandler, propagate: boolean?) -> boolean) & ((name: "onClientSongEnd", element: Element, handler: OnClientSongEndHandler, propagate: boolean?) -> boolean) & ((name: "onClientSettingChange", element: Element, handler: OnClientSettingChangeHandler, propagate: boolean?) -> boolean) & ((name: "onClientCareerResult", element: Element, handler: OnClientCareerResultHandler, propagate: boolean?) -> boolean) & ((name: "onClientMovieCall", element: Element, handler: OnClientMovieCallHandler, propagate: boolean?) -> boolean) & ((name: "onClientMovieResult", element: Element, handler: OnClientMovieResultHandler, propagate: boolean?) -> boolean) & ((name: "onClientAnchorChange", element: Element, handler: OnClientAnchorChangeHandler, propagate: boolean?) -> boolean) & ((name: "onClientAction", element: Element, handler: OnClientActionHandler, propagate: boolean?) -> boolean) & ((name: string, element: Element, handler: (...any) -> ...any, propagate: boolean?) -> boolean)
+declare addEventHandler: ((name: "onClientResourceStart", element: Element, handler: OnClientResourceStartHandler, propagate: boolean?) -> boolean) & ((name: "onClientResourceStop", element: Element, handler: OnClientResourceStopHandler, propagate: boolean?) -> boolean) & ((name: "onClientElementDataChange", element: Element, handler: OnClientElementDataChangeHandler, propagate: boolean?) -> boolean) & ((name: "onClientRender", element: Element, handler: OnClientRenderHandler, propagate: boolean?) -> boolean) & ((name: "onClientKey", element: Element, handler: OnClientKeyHandler, propagate: boolean?) -> boolean) & ((name: "onClientRiderLand", element: Element, handler: OnClientRiderLandHandler, propagate: boolean?) -> boolean) & ((name: "onClientTrick", element: Element, handler: OnClientTrickHandler, propagate: boolean?) -> boolean) & ((name: "onClientMarkerHit", element: Element, handler: OnClientMarkerHitHandler, propagate: boolean?) -> boolean) & ((name: "onClientMenuOpen", element: Element, handler: OnClientMenuOpenHandler, propagate: boolean?) -> boolean) & ((name: "onClientMenuClose", element: Element, handler: OnClientMenuCloseHandler, propagate: boolean?) -> boolean) & ((name: "onClientMenuRowInput", element: Element, handler: OnClientMenuRowInputHandler, propagate: boolean?) -> boolean) & ((name: "onClientStateChange", element: Element, handler: OnClientStateChangeHandler, propagate: boolean?) -> boolean) & ((name: "onClientSongEnd", element: Element, handler: OnClientSongEndHandler, propagate: boolean?) -> boolean) & ((name: "onClientSettingChange", element: Element, handler: OnClientSettingChangeHandler, propagate: boolean?) -> boolean) & ((name: "onClientCareerResult", element: Element, handler: OnClientCareerResultHandler, propagate: boolean?) -> boolean) & ((name: "onClientMovieCall", element: Element, handler: OnClientMovieCallHandler, propagate: boolean?) -> boolean) & ((name: "onClientMovieResult", element: Element, handler: OnClientMovieResultHandler, propagate: boolean?) -> boolean) & ((name: "onClientAnchorChange", element: Element, handler: OnClientAnchorChangeHandler, propagate: boolean?) -> boolean) & ((name: "onClientScreenOpened", element: Element, handler: OnClientScreenOpenedHandler, propagate: boolean?) -> boolean) & ((name: "onClientAction", element: Element, handler: OnClientActionHandler, propagate: boolean?) -> boolean) & ((name: "onClientTrickUpdate", element: Element, handler: OnClientTrickUpdateHandler, propagate: boolean?) -> boolean) & ((name: "onClientComboEnd", element: Element, handler: OnClientComboEndHandler, propagate: boolean?) -> boolean) & ((name: string, element: Element, handler: (...any) -> ...any, propagate: boolean?) -> boolean)
 declare function removeEventHandler(name: string, element: Element, handler: (...any) -> ...any): boolean
 declare function triggerEvent(name: string, source: Element, ...: NetValue): boolean
 declare function cancelEvent(): boolean
@@ -183,11 +196,8 @@ declare function getRiderState(rider: Element): RiderState?
 declare function getInstance(): Instance?
 declare function getStandings(): { Standing }
 declare function getContent(id: string): ContentInfo?
-declare function listContent(kind: "texture" | "model" | "object" | "material" | "character" | "gear" | "board" | "anim" | "track" | "drop" | "event" | "lighting" | "sky" | "postfx" | "particles" | "sound" | "music" | "movie" | "ui" | "font" | "string" | "tuning" | "scoring" | "script" | "marker" | "map" | "gamemode" | "trick" | "store" | "peak" | "range" | "ghost"): { string }
+declare function listContent(kind: "texture" | "model" | "object" | "material" | "character" | "gear" | "board" | "anim" | "track" | "drop" | "event" | "lighting" | "sky" | "postfx" | "particles" | "sound" | "music" | "movie" | "ui" | "font" | "string" | "tuning" | "scoring" | "script" | "marker" | "map" | "gamemode" | "trick" | "store" | "peak" | "range" | "ghost" | "camera"): { string }
 declare function preloadContent(id: string): boolean
-declare function getGroundHeight(x: number, z: number): number?
-declare function createMarker(id: string, position: Vec3, options: MarkerOptions?): Element
-declare function setMarkerPosition(marker: Element, position: Vec3): boolean
 declare function getMarkerPosition(marker: Element): Vec3
 declare function setMarkerColor(marker: Element, color: number): boolean
 declare function setMarkerVisible(marker: Element, visible: boolean): boolean
@@ -201,6 +211,7 @@ declare function showHudMessage(title: string, text: string, seconds: number?): 
 declare function tocolor(r: number, g: number, b: number, a: number?): number
 declare function getScreen(): Screen?
 declare function getCursor(): Point?
+declare function captureMenuKeys(on: boolean): (boolean, string?)
 
 declare career: {
     getProfile: () -> Profile?,
@@ -216,10 +227,22 @@ declare draw: {
     text: (text: string, x: number, y: number, color: number?, options: TextOptions?) -> boolean,
     rect: (x: number, y: number, w: number, h: number, color: number) -> boolean,
     image: (x: number, y: number, w: number, h: number, texture: string, color: number?) -> boolean,
+    toFront: () -> boolean,
+}
+
+declare equipment: {
+    getState: () -> EquipmentState?,
+    getLoadouts: () -> { Loadout },
+    getItem: (id: string) -> ItemRecord?,
 }
 
 declare game: {
     getState: () -> GameState,
+}
+
+declare hud: {
+    getValue: (name: string) -> NetValue,
+    getObject: (name: "hud_message" | "hud_message_rival" | "tutorial_hud" | "dp_race_results_data" | "dp_race_results_campaign_data") -> NetValue?,
 }
 
 declare image: {
@@ -253,6 +276,7 @@ declare music: {
     seek: (seconds: number) -> boolean,
     setVolume: (volume: number) -> boolean,
     getState: () -> MusicState?,
+    hideGameCard: (on: boolean) -> boolean,
 }
 
 declare screen: {
@@ -261,6 +285,7 @@ declare screen: {
     place: (movie: string, path: string, draw: (...any) -> ...any) -> (number?, string?),
     unplace: (id: number) -> boolean,
     call: (movie: string, name: string, ...NetValue) -> (number?, string?),
+    open: (event: string, options: ScreenOpenOptions?) -> (number?, string?),
 }
 
 declare storage: {
@@ -354,6 +379,27 @@ declare image: {
     state: (id: string) -> ("loading" | "shown" | "ready" | "failed" | "closed" | "none", string?),
     remove: (id: string) -> boolean,
     fromTexture: (id: string, done: (...any) -> ...any) -> (boolean, string?),
+}
+```
+
+### `view = true`
+
+`mod defs` adds these functions:
+
+```lua
+declare function getGroundHeight(x: number, z: number): number?
+declare function createMarker(id: string, position: Vec3, options: MarkerOptions?): Element
+declare function setMarkerPosition(marker: Element, position: Vec3): boolean
+```
+
+and `declare place` becomes this block (it adds `effect`, `light` and `model`):
+
+```lua
+declare place: {
+    effect: (options: PlaceEffect) -> (Placed?, string?),
+    light: (options: PlaceLight) -> (Placed?, string?),
+    model: (options: PlaceModel) -> (Placed?, string?),
+    objectLook: (options: PlaceLook) -> (Placed?, string?),
 }
 ```
 

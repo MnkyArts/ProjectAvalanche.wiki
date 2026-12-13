@@ -19,6 +19,7 @@ description = "Glowing boards and an aurora sky"
 api = 1                       # the script API level it needs
 type = "mod"                  # mod | map | gamemode | script | library
 priority = 0                  # among a player's mods: higher wins on the same id
+replaces = []                 # older packages it succeeds: their data moves on the player's yes
 
 [add]                         # new content, in this package's namespace
 "texture/neon_board" = "textures/neon_board.png"
@@ -74,6 +75,7 @@ key = "num_7"                 # a key it suggests, of those the game never reads
 | `description` | no | at most 4 096 bytes; line breaks and tabs allowed |
 | `type` | no | `mod` (default), `map`, `gamemode`, `script` or `library` |
 | `priority` | no | an integer, 0 by default: among a player's mods, a higher priority wins on the same id ([Load Order and Priorities](Load-Order-and-Priorities)) |
+| `replaces` | no | at most 8 package names (the `name` rule), not this package's, each once: the older packages it succeeds ([below](#succeeding-older-packages)) |
 
 ### `[add]`, `[override]`, `[patch]`
 
@@ -155,6 +157,24 @@ per action, in the order the Controls page lists them; at most 32.
 | `key` | no | a key it suggests, by its id: only a key the game never reads, and no two actions the same |
 
 Details and the key ids: [Actions](Actions).
+
+## Succeeding older packages
+
+A package that merges or renames older ones lists them in `replaces`. A package's stored values, profile values, the
+player's files and its entries in the profile are its own by name, so without it the new package would start empty.
+Listing a package is a request, not a right:
+
+- The player is asked on the Mods screen (Options → Mods) once a session, when your package is on and one of the listed
+  packages is installed beside it and is on, or has data to move. The question names both packages and what moves:
+  stored values, this profile's values and entries, the player's files. What your package's limits cannot take (1 024
+  stored keys and 1 MiB, 1 024 files of a kind) is named and stays with the old package. No is the default.
+- No: nothing moves; both run as before.
+- Yes: the old packages are switched off, and at the next start of the game their data moves to your package, renamed
+  into its namespace (`old-a:board/neon` becomes `your-pack:board/neon`).
+- If a file name, a stored key or an entry would be there twice after the renaming, nothing moves and the player is
+  told why. Make the names unique across the packages you replace (rename in one of them first).
+- Only installed packages take part. A server's resources never take over a player's package. A package's settings
+  and its actions' bindings do not move: your package declares its own.
 
 ## Paths
 

@@ -42,6 +42,7 @@ only top folder.
 | textures | a file 256 MiB; at most 4 096 × 4 096; 256 MiB decoded with its mip levels |
 | models (`.glb`, `.gltf`) | a file 256 MiB; 4 194 304 vertices and as many triangles (all LODs and the collision); 8 LODs; 4 096 meshes, nodes, materials …; images at most 4 096 × 4 096 |
 | the packages' objects placed on one track, together | 4 194 304 vertices and as many triangles |
+| the terrain a level draws (an added event's drop, a layout's track) | 4 194 304 triangles at the game's refinement (the largest track the game ships draws 1 875 056) |
 | fonts | a file 32 MiB; 65 535 glyphs; 16 384 characters mapped |
 | strings | 16 384 a table; a key 128 bytes; a text 4 096 bytes and 64 lines |
 | scripts | 256 files a side, 1 MiB each, 4 MiB in all ([Scripting Overview](Scripting-Overview)) |
@@ -58,7 +59,12 @@ only top folder.
 | added tricks | 3 over all packages, one an input |
 | added ranges, peaks, events | 32, 128 and 512 a package ([Adding Events](Adding-Events)) |
 | run-time overrides (`content.override`) | 256 a package ([Player Files and Images](Player-Files-and-Images)) |
+| render recipes | their textures count with `[override]`'s 16 384; a side 1 to 1 024; the cache 256 MiB ([Rendered Textures](Rendered-Textures)) |
 | actions | 32 a package; 64 presses and releases waiting for one frame of the scripts ([Actions](Actions)) |
+| front-end and HUD reads | 64 equipment and 64 HUD reads a frame a package; lists 8 192 ids, a HUD string 4 096 bytes, a HUD list 1 024 entries ([Front End and HUD Reads](Front-End-and-HUD-Reads)) |
+| disc screens' anchors | 32 watched and 16 placements a package, 4 of them taking the wheel and drags ([Disc Screens from Scripts](Disc-Screens-from-Scripts)) |
+| placed in the world | 64 effects, 4 lights, 64 models, 32 objects' looks a package; 128 effects, 8 lights and 256 models for all packages; 32 made a second ([Placing in the World](Placing-in-the-World)) |
+| hint popups, movies on anchors | one popup queued or shown a package; one movie a package, two in all, 4 started a second ([Placing in the World](Placing-in-the-World)) |
 
 ## On a server
 

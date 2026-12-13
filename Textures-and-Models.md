@@ -114,14 +114,21 @@ metallic and roughness as a shine.
 
 | Key | Type | What |
 |---|---|---|
-| `model` | a model id | the object's model: its LODs and its `collision` node |
-| `lod_thresholds` | list, one per LOD | the screen size from which each LOD shows (`[0.4, 0.2, 0.05]`; 0 where the list is shorter) |
+| `model` | a model id | the object's model: its LODs and its `collision` node; left out: an object that draws nothing |
+| `lod_thresholds` | list, one per LOD | with a model, required: the screen size from which each LOD shows (`[0.4, 0.2, 0.05]`; 0 where the list is shorter) |
 | `material` | a material id | optional: for parts whose glTF material is unbound and unnamed |
 | `collision` | a model id or `"none"` | optional: another model's collision, or none |
 | `controller` | an `ssx:script/…` id | optional: one of the game's own Lua controllers |
 | `[materials]` | glTF material name = material id | binds the model's materials |
 | `[audio]` | `type`, `sub_type` | optional: the audio object (`GenericObject`, `Rock` …) |
 | `[rigid_body]` | all of `offset`, `axis`, `half_height`, `radius`, `fat`, `inv_mass`, `inv_inertia`, `max_speed`, `max_angular_speed`, `linear_damping`, `angular_damping`, `material` | optional: a dynamic cylinder for a controlled object |
+
+**An object without a model** draws nothing: it has no `lod_thresholds`, `material` or `[materials]`, and no
+collision (`collision` left out or `"none"`); its `controller`, `[audio]` and `[rigid_body]` work as for any object.
+`content export` writes 280 of the game's 640 objects so, an `object.toml` without `model` and no `.glb`: 115 that
+are only a trigger volume, and those whose model has no mesh on the disc. A game object's trigger volumes are not in
+its `object.toml`: an `[override]` keeps the game's. An exported `object.toml` leaves out what a package cannot
+name, with a comment saying so (one flare's sound type, which has a trailing space).
 
 An `[override]` of a game object (`ssx:object/<name>`; `content ids --kind object`) draws yours in its place at every
 placement on every track, with its collision. New placements of your own come with [maps](Making-a-Map).

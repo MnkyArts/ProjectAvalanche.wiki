@@ -34,7 +34,7 @@ The options are one table; every field is optional, but a view shows exactly one
 | `item` | a `gear` or `board` id (or an item of your package) | the item alone, or on `rider`'s rig when `rider` is given |
 | `model` | a `model` id | a model; with `material` (a `material` id) |
 | `object` | an `object` id | a game object |
-| `anim` | an `anim` id (`<ns>:anim/<bundle>/<clip>`) | a clip played in a loop on the rider's or item's rig |
+| `anim` | an `anim` id (`<ns>:anim/<bundle>/<clip>`) | a clip played in a loop on the rider's or item's rig; a rider is posed as in a ride (the forearm twists, sleeves, fingers, pack and hair follow) |
 | `hold` | seconds | holds `anim` at that time instead of looping |
 | `lighting` | a `lighting` id | the light (`ssx:lighting/default_lighting` by default; `ssx:lighting/day_sunny_lighting` shows an item as on the mountain) |
 | `camera` | `{ yaw?, pitch?, distance?, target? }` | `yaw` in degrees turns the subject under the light, `pitch` ±89°, `distance` 0 to 1 000 m, `target` a point within 1 000 m; distance and target follow the subject's size when left out |
@@ -59,6 +59,9 @@ its last picture until the new one is ready.
 
 The options are a view's (one subject, `anim`, `hold`, `lighting`, `camera`) plus `name` (the image's name), `width`
 and `height` (1 to 1 024).
+
+A picture that should replace a texture at every start, without a script, is a recipe:
+[Rendered Textures](Rendered-Textures) (rendered once, kept on disk, rendered again only when what it shows changes).
 
 ## Limits
 

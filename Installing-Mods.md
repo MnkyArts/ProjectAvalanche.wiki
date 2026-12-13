@@ -79,7 +79,8 @@ between the rows, A switches the mod on or off.
 |---|---|
 | the switch (a click on it, or Enter / A on the row) | switches a mod on or off |
 | **Move up** / **Move down** | moves the mod you are on in the load order ([Load Order and Priorities](Load-Order-and-Priorities)) |
-| **Remove…** | moves the mod's folder to the system's trash and takes it off the list (where there is no trash, it asks to delete it for good) |
+| **Reset progress…** | forgets what the active profile keeps of the mod ([below](#reset-a-mods-progress)) |
+| **Remove…** | moves the mod's folder to the system's trash and takes it off the list (where there is no trash, it asks to delete it for good). Its check **Also reset its progress in every profile** forgets the mod's progress in every profile first |
 | **Forget** | takes a listed mod whose folder is gone off the list |
 | **Install .zip…**, **Install folder…** | install, as above |
 | **Browse the mod index** | lists the project's mods index and installs from it (above) |
@@ -100,6 +101,25 @@ installed mods** returns to the list):
 | Patches of ids nobody provides | patches with nothing to change |
 | Replaced in the game | per mod, how many of the game's ids it replaces |
 | No effect yet | entries of kinds the game does not read from mods yet |
+
+### Reset a mod's progress
+
+A mod's scores, unlocks and items are kept in `<profile>.mods.toml` beside the profile's save, not in the save
+itself. **Reset progress…** on a mod clears them in the **active profile**, without touching other mods. The question
+names the profile and has two groups:
+
+| Group | Default | Clears |
+|---|---|---|
+| **Progress** | on | the mod's events', drops', peaks' and ranges' scores, medals, attempts and visits; its maps' records; its songs' opener marks; what its scripts saved for the profile |
+| **Unlocks and items** | off | its riders' unlocks and stats, its items you own, one of its items a game rider wears (that rider gets the game's own back), the items its scripts made |
+
+Credits you spent on the mod's items are not returned, and the game's own save is not changed. Your music menu
+switches for its songs stay. The reset is refused while the game plays the profile: close the game first. The file
+before the reset is kept beside it as `<profile>.mods.toml.before-reset1` (then `2`, `3`: the newest three are kept),
+so you can put it back by hand.
+
+From a terminal: `ssx-assets mod reset <mod> --profile active` (`--items` for the second group, `--dry-run` to only
+list what it would clear).
 
 ## Where mods live
 

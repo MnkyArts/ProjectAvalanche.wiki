@@ -11,10 +11,11 @@ game's movies. Everything here is presentation: none of it changes a ride.
 |---|---|---|
 | `ssx:ui/popups/<name>` (56), `ava:ui/popups/ava_*` | a popup | replace it; add your own `<package>:ui/popups/<name>` |
 | `ssx:ui/viewmodels/<name>` (73), `ava:ui/viewmodels/ava*` | a view model | replace it; add your own |
-| `ssx:ui/viewmodels/datadefinitions/<name>` (50) | a data definition | replace it (only with what the game's code serves) |
+| `ssx:ui/viewmodels/datadefinitions/<name>` (50) | a data definition | replace it (only with what the game's code serves); add your own, served by your script ([below](#a-provider-of-your-own)) |
 | `ssx:ui/ssxgame` | the whole statechart | replace it (one package only: use fragments instead) |
 | `<package>:ui/nav/<name>` | a nav fragment | add states, transitions, enter and exit actions; replace a transition |
 | `<package>:ui/views/<name>` | a layout (JSON) or a movie | a screen of your own |
+| `<package>:ui/menus/<menu>` | a hide file | hide entries of a game menu built in code ([below](#hiding-entries-of-the-games-menus)) |
 
 `ssx-assets content ids --kind ui` lists them; `content export ssx:ui/popups/<name>` writes one as strict JSON, a
 start for your own.
@@ -85,11 +86,12 @@ own components (panels, callout bars, menus) and texts.
 | `consume_unmapped` | `true`: a modal view that takes every other input |
 | `panels` | `{target, width, height, dimmer}` sizes a placed `Panel` |
 | `callouts` | `{target, buttons: [{icon, label}]}`: `icon` a `CALLOUT_*` (`CALLOUT_BACK`, `CALLOUT_ADVANCE`, `CALLOUT_FACE_BUTTON_TERTIARY` …), `label` a `TXT_…` key |
-| `inputs` | `{key, …}` with one of `event` (your own nav event), `call` (your Luau, with an optional `param` number), `menu` (move one of the view's menus) or `take`; optional `sound` and `lock_ms` (1 to 5 000) |
-| `menus`, `texts`, `data` | menus of the game's components, and texts bound to data its providers publish |
+| `inputs` | `{key, …}` with one of `event` (your own nav event), `call` (your Luau, with an optional `param` number), `action` (an action of your own provider, `<package>:<name>`, with an optional `param`), `menu` (move one of the view's menus) or `take`; optional `sound` and `lock_ms` (1 to 5 000) |
+| `menus`, `texts`, `data` | menus of the game's components, and texts bound to data its providers publish (the game's names, or your own provider's `<package>:<name>`) |
 
-A package's view cannot post the game's own actions (`action`), page the inventory (`paging`) or raise the
-framework's events on entering (`on_enter.event`): it raises its own nav events or calls its Luau.
+A package's view cannot post the game's own actions, page the inventory (`paging`) or raise the framework's
+events on entering (`on_enter.event`): it raises its own nav events, posts its own provider's actions or calls
+its Luau.
 
 Input keys: `ADVANCE` (A), `BACK` (B), `START`, `SELECT`, `DIGITAL_ONE` to `DIGITAL_FOUR` (the face buttons),
 `LEFT_TRIGGER`, `RIGHT_TRIGGER`, `LEFT_BUMPER`, `RIGHT_BUMPER`, `DPAD_UP` … `DPAD_RIGHT`, `LAS_UP` … `LAS_RIGHT`,
@@ -284,6 +286,81 @@ scripts: [gear-notes] gear-notes: notes read 1 time(s)
 - **Reword a popup:** export it, change its texts (`TXT_…` keys or your own `<package>:string/<key>`), add it under
   `[override]`.
 - **A second button:** `{"key": "DIGITAL_FOUR", "call": "other", "param": 2}` calls the script with a number.
+
+## A provider of your own
+
+A screen gets its data from **providers**: the game's are its code, and a data definition lists what one serves —
+its **data objects** (what a screen shows), its **actions** (what a screen asks for). Your package can have its own: a
+data definition at `<package>:ui/viewmodels/datadefinitions/<name>` names the provider `<package>:<name>`, and your
+client script serves it with `ui.provider` ([Client API Libraries](Client-API-Libraries#ui)).
+
+```json
+{"actions": [{"viewname": "store:buy", "actionname": "store:buy"},
+             {"viewname": "store:sell", "actionname": "store:sell"}],
+ "data": [{"viewname": "store:card", "type": "object", "dpname": "card"}]}
+```
+
+- Every `viewname` and `actionname` is your own (`<package>:…`); a `dpname` is a plain name. No `databindings` (a
+  binding is one of the game's components). `type` is one of `array`, `bool`, `int`, `number`, `object`, `string`.
+- Your view model names it like any provider: `{"view": "store:store", "dataproviders": ["store:store"]}`. Only your
+  own view models may; the game's never do, and another package's provider is not yours to name.
+- Your layout binds its data (`"data": ["store:card"]`, `"texts": [{"target": "txtCount", "data": "store:card",
+  "field": "count"}]`) and posts its actions (`{"key": "ADVANCE", "action": "store:buy", "param": 1}`).
+- A popup reaches it through your fragment: the popup's button raises your event, and the transition on it names
+  your action — `{"event": "store:sell_yes", "targets": [], "actions": [["popPopup", ["store:confirm"]],
+  ["store:sell", []]]}`, as the game's own sale popup runs its `sell_confirm`.
+
+```lua
+local bought = 0
+local function show(note)
+    ui.publish('store', 'card', { count = 'Bought: ' .. bought, note = note })
+end
+ui.provider('store', {
+    activate = function(viewModel) show('opened') end,     -- a view model naming it loaded
+    deactivate = function(viewModel) end,                    -- no loaded view model names it any longer
+    action = function(action, value, datum)                  -- a screen's action, or a fragment's
+        if action == 'store:buy' then bought += 1; show('bought one') end
+        if action == 'store:sell' then bought -= 1; show('sold one') end
+    end,
+})
+```
+
+Each call answers `true`, or `nil` and the reason. `ui.publish` takes a value of the data object's type (an `object`
+is a table keyed by strings, an `array` a table keyed 1 … n), at most 64 KiB, 16 deep and 4 096 table entries; your
+package holds at most 1 MiB of values and makes at most 64 publishes and raises a frame. `ui.raise(name, event)`
+raises one of your own nav events while a loaded view model names the provider. At most 16 providers a package.
+
+If your script is not running (not started, an error at its top level, stopped), the screen still opens: its texts
+show what the layout has, its nav events work, and each action is refused with one line in the log (`content:
+store:buy of store:store not served: …`). `mod check` reports a `ui.provider` of a name you have no data definition
+for (at its line and column) and a data definition no script registers (at its `resource.toml` entry).
+
+## Hiding entries of the game's menus
+
+Four of the game's menus are built in code, so no file describes them. A package can hide their entries — only hide:
+nothing is added, moved or changed. The file is your own `<package>:ui/menus/<menu>`:
+
+```toml
+[add]
+"ui/menus/main" = "ui/main.json"
+```
+
+```json
+{"hide": ["global_events", "ridernet"]}
+```
+
+| Menu | Entries | Always kept |
+|---|---|---|
+| `main` | `world_tour`, `explore`, `global_events`, `ridernet` | one of `world_tour`, `ridernet` |
+| `pause` | `resume`, `restart`, `settings`, `objective`, `quit` | `quit` (the way back); one of `resume`, `settings` |
+| `results` | `continue`, `restart`, `recommendation`, `quit` | `quit` |
+| `settings` | `gameplay`, `audio`, `calibration` | one of the three |
+
+An unknown entry is a `mod check` error at its line and column and is left out (the rest applies). A file that would
+hide a kept entry — alone or together with another package's — is refused whole with the reason. Two packages' files
+add up; the log names each hidden entry and who hides it (`content: the menu main: global_events hidden by a, b;
+ridernet by b`). The selection moves and the pointer hits over the shorter list as over any list (the main menu does
+not wrap, as on the console), and the panel behind the main menu fits the list's last row.
 
 ## Next
 

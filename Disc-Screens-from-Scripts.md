@@ -26,12 +26,13 @@ A path is at most 256 bytes and 16 names of up to 64 bytes each; another form is
 |---|---|---|
 | `screen.anchor(movie, path)` | a `ScreenAnchor`, or `nil` and why | the anchor's last state; it is watched from now on |
 | `screen.forget(movie, path)` | `boolean` | stops watching; `true` when it was watched |
-| `screen.place(movie, path, draw)` | an id, or `nil` and why | calls `draw(width, height, anchor)` each frame the anchor is shown |
+| `screen.place(movie, path, draw, options?)` | an id, or `nil` and why | calls `draw(width, height, anchor)` each frame the anchor is shown; `{ input = true }`: it takes the wheel and drags ([below](#the-wheel-and-drags)) |
 | `screen.unplace(id)` | `boolean` | stops a placement; `true` when it was yours |
 
 | Event | Arguments | When |
 |---|---|---|
 | `onClientAnchorChange` | `movie, path, anchor?, reason?` | a watched anchor's state changed (`nil` and the reason when it is gone), before `onClientRender` |
+| `onClientPlacementInput` | `id, dx, dy, kind, button?` | the wheel or a drag over a placement that takes them ([below](#the-wheel-and-drags)) |
 
 ```lua
 type ScreenRect = { x: number, y: number, width: number, height: number }
@@ -58,7 +59,57 @@ learns what the player types.
 and it follows the anchor through the screen's transitions. A placement whose screen is gone is not drawn; it draws
 again when the screen comes back.
 
-**Limits.** 32 anchors watched and 16 placements a package; 64 `screen.anchor` reads a frame.
+**Limits.** 32 anchors watched and 16 placements a package, 4 of them taking the wheel and drags; 64 `screen.anchor`
+reads a frame.
+
+## The wheel and drags
+
+`screen.place(movie, path, draw, { input = true })` makes a placement that takes the mouse wheel and drags over what it
+draws: a 3-D rider you zoom with the wheel and turn by dragging, a map you pan. While the pointer is over what the
+placement draws and shows, the wheel's notches go to your package instead of the screen, and so does a drag begun by
+a press on it:
+
+| `onClientPlacementInput(id, dx, dy, kind, button?)` | |
+|---|---|
+| `id` | the placement's id (`screen.place`'s answer) |
+| `kind` | `"wheel"`: `dy` is the notches, positive away from the player, `dx` is 0; `"drag"`: `dx`, `dy` in stage pixels (y down) |
+| `button` | for a drag: `"left"`, `"right"` or `"middle"` |
+
+- **What the placement takes:** the rectangles of its draws (a rectangle's, an image's or a model view's, a text's
+  lines), each cut to the anchor, and only draws you can see (a colour with no alpha takes nothing). Off them the
+  screen keeps the pointer: its lists still scroll with the wheel. Where placements overlap, the one placed last takes
+  it.
+- **A click stays the screen's:** a press released without moving (4 pixels or less) is handed to the screen as a
+  click. Moved further, it is your drag until the button is let go; the screen gets neither the moves nor the release.
+- **Summed, once a frame:** the notches and the movement of a frame come as one event a placement, a frame later (a
+  drag first; notches in the same frame come the next).
+- **Never the pad or the keys:** only the mouse's wheel and drags. Not while a popup, a tutorial hint (it takes the
+  screen's input, and your placement may still be drawn over it), the pause menu, the Mods screens, a text field or a
+  movie is up, not in a ride, not while a package holds the menu keys; when one comes up, a drag ends. Unplacing, the
+  anchor hidden or your package stopped gives the pointer back at once.
+- At most 4 such placements a package (a fifth is refused: `more than 4 placements that take the pointer of one
+  package`); the deltas are at most ±10 000.
+
+```lua
+local MOVIE = 'ssx:ui/views/equipment'
+local CARD = 'mView.mcEquipmentRoot.mcRiderMenu.@focus'
+local cam = { yaw = 0, pitch = 5, distance = 3 }
+local rider = view.new({ rider = 'ssx:character/elise', camera = cam })
+
+local id = screen.place(MOVIE, CARD, function(w, h)
+    draw.image(0, 0, w, h, rider:image())
+end, { input = true })
+
+addEventHandler('onClientPlacementInput', root, function(placed, dx, dy, kind)
+    if placed ~= id then return end
+    if kind == 'wheel' then
+        cam.distance = math.clamp(cam.distance - dy * 0.25, 1, 8)   -- zoom
+    else
+        cam.yaw = cam.yaw + dx * 0.5                                 -- turn
+    end
+    rider:set({ rider = 'ssx:character/elise', camera = cam })
+end)
+```
 
 ### Anchors you will want
 
@@ -233,6 +284,26 @@ out of the Luau table.
 a movie, strings of 64 KiB, tables nested 16 deep with 4 096 entries; 64 `screen.call`s a frame a package. Past a limit
 the call is refused, and the game's log says `mods: <package> (<movie>): ExternalInterface refused <name>: <why>`. A
 movie that floods the game is stopped, and the game's own screen takes its place at once.
+
+## Movies on an anchor
+
+A movie id (the game's, or one of your package's) plays on an anchor: over the clip's rectangle, covering it at the movie's own aspect (centred, what lies past the clip cut), at the clip's alpha, under your own placements. Its sound is not played.
+
+| Function | Returns | What |
+|---|---|---|
+| `movie.play({ movie, screen, anchor, loop?, paused? })` | id, or `nil` and why | starts it |
+| `movie.pause(id)`, `movie.resume(id)` | `boolean` | holds the picture / plays on |
+| `movie.stop(id)` | `boolean` | stops it; the clip shows as the game draws it again |
+| `movie.state(id)` | the state, a reason | `loading`, `playing`, `paused`, `ended`, `failed`, `stopped`, `none` |
+| event `onClientMovieEnd(id, reason?)` | | a movie that does not loop ended, or failed |
+
+```lua
+-- the stinger on the focused rider card, looping, while the equipment screen is up
+local id = movie.play({ movie = 'ssx:movie/alps_stinger', screen = 'ssx:ui/views/equipment',
+    anchor = 'mView.mcEquipmentRoot.mcRiderMenu.@focus', loop = true })
+```
+
+One movie a package and two in all, one on an anchor; a movie is drawn every frame its clip is on the screen and shown, in the menus and on the HUD alike, and it keeps playing across a ride's start and end until you stop it or your package stops. A package's movie keeps every limit of [Movies](Movies).
 
 ## Next
 

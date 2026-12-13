@@ -17,7 +17,7 @@ by a script, [Run-Time Items](Run-Time-Items).
 
 `ssx-assets content ids --kind gear` lists them; `content export ssx:character/elise --out <dir>` writes Elise's model
 (with the whole skeleton), her record and her materials from your copy of the game, as a reference to model against.
-Exported files may not be shipped.
+Exported files may not be shipped. An item whose look has no mesh in the game (Tane's armour) exports its record alone.
 
 ## An entry: a model, a record, or both
 

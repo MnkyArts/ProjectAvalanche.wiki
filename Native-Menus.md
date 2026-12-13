@@ -21,6 +21,9 @@ Menus need API level 2 (`api = 2`) and no permission. Servers' resources can hav
 A script never opens its menu by itself: the player does. Once one of your pages is shown, the script can move to
 another page (`ui.open`) or leave (`ui.close`).
 
+The Mods screens always get the player's input: a package that holds the menu keys for a menu it draws itself
+(`captureMenuKeys`, [Keys at level 2](Client-API-Libraries#keys-at-level-2)) loses them as the Mods list opens.
+
 ## The `ui` library
 
 | Function | Returns | What |
@@ -29,7 +32,7 @@ another page (`ui.open`) or leave (`ui.close`).
 | `ui.open(page?)` | `boolean` | while one of the package's pages is shown, shows its page `page` (its first page without one); `false` when none of its pages is shown or there is no such page |
 | `ui.close()` | `boolean` | while one of the package's pages is shown, goes back to the Mods list; `false` when none is shown |
 | `ui.refresh()` | `boolean` | reads the shown page's `get`s (its lists' too) again in the next frame; `false` when the package has no menu |
-| `ui.getPad()` | `PadState` | `{ input, kind }`: the input the player used last (`"keyboard"` or `"pad"`) and the pad's kind (`"xbox"`, `"playstation"`, `"nintendo"`, `"other"`, `"none"`), for prompts you draw yourself |
+| `ui.getPad()` | `PadState` | `{ input, kind, sticks?, triggers? }`: the input the player used last (`"keyboard"` or `"pad"`) and the pad's kind (`"xbox"`, `"playstation"`, `"nintendo"`, `"other"`, `"none"`), for prompts you draw yourself; on a menu screen also the pad's sticks and triggers ([Front End and HUD Reads](Front-End-and-HUD-Reads#the-pad-in-the-menus)) |
 | `ui.getGlobe()` | `string?` | while the front end's globe is shown, its zoom: `"world"`, `"range"`, `"peak"` or `"drop"`; `nil` elsewhere (in a ride there is no globe) |
 
 The game shows a new menu at most every 0.25 s; call `ui.menu` again whenever the menu's shape changes (a page or row

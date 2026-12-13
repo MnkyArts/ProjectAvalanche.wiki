@@ -37,6 +37,7 @@ For example `ssx:texture/character/textures/alex_board_00_diffuse` is a board te
 | `trick` | `<package>:trick/<name>` | `trick.toml` | |
 | `drop` | `ssx:drop/exp_alps_grandgolliat_drop_1_race` | `.toml` | yes |
 | `event` | `ssx:event/exp_antarctica_craddock_drop_7_survive` | `.toml` | yes |
+| `ge_drop` | `ssx:ge_drop/intimidator_1_1_drop` | `.toml` (its `Meshes` only) | yes |
 | `range` | `ssx:range/alps` | `.toml` | yes |
 | `peak` | `ssx:peak/alps_peak_1` | `.toml` | yes |
 | `ghost` | `<package>:ghost/<name>` | `.bin` (the game's replay file; `mod rival` makes one from your own ghost) | |
@@ -55,9 +56,10 @@ For example `ssx:texture/character/textures/alex_board_00_diffuse` is a board te
 | `string` | `ssx:string/txt_main_menu_campaign_desc` | string tables `strings/<language>.toml` | |
 | `tuning` | `ssx:tuning/characterpropertiesasset/cp_max` | `.toml` | yes |
 | `scoring` | `ssx:scoring/scoringasset/scoring_air_trick_time` | `.toml` | yes |
+| `camera` | `ssx:camera/floatasset/flt_cameradistance` | `.toml` | yes |
 | `marker` | `ava:marker/ring` | `marker.toml`, `.glb` `.gltf` | yes |
 | `track` | `ssx:track/alps0101` | `.toml` | (not read yet, below) |
-| `script` | `ssx:script/…` | `.luau` | (not read yet, below) |
+| `script` | `ssx:script/scripts/eventtype_race` | `.lua` (an `[override]` of the game's own script, [Overriding Game Scripts](Overriding-Game-Scripts)) | |
 
 The extension of each file in an `[add]` or `[override]` entry must be one of its kind's. **Patch** marks the data
 records a `[patch]` can change field by field ([Resource Packages](Resource-Packages)).
@@ -65,8 +67,11 @@ records a `[patch]` can change field by field ([Resource Packages](Resource-Pack
 ## Kinds that change the ride
 
 Some kinds change how the game plays, not only how it looks or sounds: `tuning`, `scoring`, `event`, `drop`,
-`lighting`, `object`, `model`, `character`, `gear`, `board`, `anim`, `trick` and `ghost` (a rival's run). A server can
-switch these off for its players' own mods ([Client Mods on Servers](Client-Mods-on-Servers)).
+`ge_drop`, `lighting`, `object`, `model`, `character`, `gear`, `board`, `anim`, `trick` and `ghost` (a rival's run).
+A server can switch these off for its players' own mods ([Client Mods on Servers](Client-Mods-on-Servers)), and with
+them the looks that decide what you can see of the course: the night's and the whiteout's lighting, a post-FX cube or
+hook, a material's glow, the `camera` presets that move the view
+([what changes what you see](Client-Mods-on-Servers#what-changes-what-you-see)).
 
 ## Where each kind is explained
 
@@ -79,7 +84,7 @@ switch these off for its players' own mods ([Client Mods on Servers](Client-Mods
 | `music` | [Adding Music](Adding-Music) |
 | `movie` | [Movies](Movies) |
 | `ui`, `string`, `font` | [Screens, Strings and Fonts](Screens-Strings-and-Fonts), [Menu Flow](Menu-Flow) |
-| `tuning`, `scoring`, `drop`, `event` (changes) | [Data Patches](Data-Patches) |
+| `tuning`, `scoring`, `camera`, `drop`, `event`, `ge_drop` (changes) | [Data Patches](Data-Patches), [Riding the Intimidator](Riding-the-Intimidator) |
 | `range`, `peak`, `event`, `drop`, `ghost` (added) | [Adding Events](Adding-Events) |
 | `anim`, `trick` | [Animations and Tricks](Animations-and-Tricks) |
 | `map`, `marker` | [Making a Map](Making-a-Map) |
@@ -87,7 +92,8 @@ switch these off for its players' own mods ([Client Mods on Servers](Client-Mods
 
 ## Not yet
 
-- `track` (a disc track's terrain and objects, `ssx:track/alps0101`) and `script` (the game's own level scripts,
-  `ssx:script/…`) entries are accepted in a package, but the game does not read them from packages yet: they have no
-  effect. A map shows a disc track's distant mountains with its `midground` key instead ([Making a Map](Making-a-Map)).
-  Scripts of your own go in `[scripts]`, not in `[add]`.
+- `track` entries (a disc track's terrain and objects, `ssx:track/alps0101`) are accepted in a package, but the game
+  does not read them from packages yet: they have no effect. A map shows a disc track's distant mountains with its
+  `midground` key instead ([Making a Map](Making-a-Map)).
+- `script`: the game reads only overrides of its own scripts (`ssx:script/<path>`, a `.lua` file; [Overriding Game
+  Scripts](Overriding-Game-Scripts)). Luau scripts of your own go in `[scripts]`, not in `[add]`.

@@ -198,6 +198,176 @@ scripts: [cookbook] cookbook: ride -> menu (view avamodsnotice, event -, session
 
 `menu -> menu` is a change of the view alone: the event comes when the state or the view changes.
 
+## Replacing a custom build
+
+Some mods shipped as a changed build of the game, because a package could not reach the game's own screens. These
+pages show what a package does instead. Each snippet below is part of a package that `ssx-assets mod check` passes;
+the page named with it explains the calls in full.
+
+**The equipment screen's state** ([Front-End and HUD Reads](Front-End-and-HUD-Reads)): the item a rider wears in a
+slot, to compare the hovered item with it.
+
+```lua
+-- the id the rider wears in the open kind's slot, or nil
+local function worn(rider: string, kind: number, slot: number): string?
+    for _, l in equipment.getLoadouts() do
+        if l.rider == rider then
+            for _, w in l.worn do
+                if w.kind == kind and w.slot == slot then return w.id end
+            end
+        end
+    end
+    return nil
+end
+```
+
+**Sharper icons drawn from the models** ([Rendered Textures](Rendered-Textures)): every equipment icon rendered at
+four times the disc's width and height, the boards seen from below.
+
+```toml
+[override."ssx:texture/fe/assets/equipmenticons/*_board_*".render]
+camera = { pitch = -89, distance = 1.9 }
+width = 336
+height = 192
+
+[override."ssx:texture/fe/assets/equipmenticons/*".render]
+camera = { yaw = 30, pitch = 10 }
+width = 336
+height = 192
+```
+
+**A menu background of the player's** ([Player Files and Images](Player-Files-and-Images)): a picked picture behind
+the globe, drawn as it is when the package's `graded` setting is off.
+
+```lua
+local BG = "ssx:texture/frontend/textures/fe_background"
+
+local function pickPicture()
+    files.pick({ kind = "image", title = "A menu background" }, function(id: string?, why: string?)
+        if not id then return end
+        content.override(BG, id)
+        content.setGraded(BG, get("graded") ~= false)  -- false: drawn as it is, the globe's atmosphere over it
+    end)
+end
+```
+
+**A shop that sells any design** ([Run-Time Items](Run-Time-Items)): the store's own generator makes a design with the
+stats asked for; the new offer shows on the store's list.
+
+```lua
+local steps = {}                                       -- a write's id -> what comes next
+local before = {}                                      -- the store's offers before a restock
+
+local function sellDesign(kind: number, design: string, rarity: number, stat: number, value: number)
+    local st = equipment.getState()
+    before = {}
+    if st then for _, id in st.store do before[id] = true end end
+    local id = items.restock({ { kind = kind, base = design, rarity = rarity,
+        stats = { { stat = stat, value = value } } } })
+    if id then steps[id] = { next = "restocked" } end
+end
+```
+
+**A board whose rails glow** ([Item Looks](Item-Looks)): a part mask the package ships
+(`"texture/masks/board_rails"` in its `[add]` table) names the rails, and the glow goes on that part.
+
+```lua
+local PKG = getResourceName()
+local BOARD_DIFFUSE = "ssx:texture/character/textures/custom_0026_board_c0_diffuse"  -- board_elise_default's
+
+items.create({ name = "glow-elise", base = "ssx:board/board_elise_default", title = "Elise Glow", rarity = 3,
+    look = {
+        masks = { { texture = BOARD_DIFFUSE, image = PKG .. ":texture/masks/board_rails" } },
+        parts = { { glow = { colour = 0x33CCFF, intensity = 20, always = true } } },
+    } })
+```
+
+**A 3-D rider on the rider card, turned and zoomed** ([Disc Screens from Scripts](Disc-Screens-from-Scripts)): a
+placement that takes the pointer gets the wheel and drags over what it draws.
+
+```lua
+local EQUIP = "ssx:ui/views/equipment"
+local CARD = "mView.mcEquipmentRoot.mcRiderMenu.@focus"
+local cam = { yaw = 200, pitch = 5, distance = 3 }
+local rider = view.new({ rider = "ssx:character/elise", camera = cam })
+
+local placed = screen.place(EQUIP, CARD, function(w: number, h: number, anchor)
+    draw.image(0, 0, w, h, rider:image())
+end, { input = true })
+
+addEventHandler("onClientPlacementInput", root, function(id: number, dx: number, dy: number, kind, button)
+    if id ~= placed then return end
+    if kind == "drag" then
+        cam.yaw += dx * 0.5
+        cam.pitch = math.clamp(cam.pitch - dy * 0.25, -89, 89)
+    else                                             -- "wheel": dy notches, positive away from the player
+        cam.distance = math.clamp(cam.distance * 0.9 ^ dy, 0.5, 20)
+    end
+    rider:set({ camera = cam })                      -- camera alone: the rest kept
+end)
+```
+
+**The main menu without Live Events and RiderNet** ([Menu Flow](Menu-Flow)):
+
+```toml
+[add]
+"ui/menus/main" = "ui/main.json"
+```
+
+```json
+{"hide": ["global_events", "ridernet"]}
+```
+
+**An event on a drop without a start of the game's** ([Adding Events](Adding-Events)): the added event names its
+start, and its own lighting preset, in its record.
+
+```toml
+lighting = "ssx:lighting/day_sunny_lighting"
+
+[start]
+position = [2.0, 0.5, -3.0]
+heading = [0.0, 0.0, 1.0]
+```
+
+**A cheat menu** ([Career and Rules](Career-and-Rules)): rule switches and a rider's level, lowered too
+(`[permissions] career = true`, `rules = true`).
+
+```lua
+local function run(row: number)
+    if row == 1 then rules.set("credits.neverSpent", true)   -- the balance checks pass too, the bank stays
+    elseif row == 2 then
+        rules.set("rewinds.unlimited", true)
+        rules.set("rewinds.history", 600)            -- whole seconds, 15 ... 600
+        rules.set("rewinds.heldSpeed", 4)            -- 0.25 ... 40
+    elseif row == 3 then rules.set("store.rarityFloor", 4)
+    elseif row == 4 then career.setRiderLevel("ssx:character/elise", 3)   -- lowering
+    elseif row == 5 then career.setRiderLevel("ssx:character/elise", 15)
+    end
+end
+```
+
+**Opening it from any button** ([Actions](Actions)): the player binds the action on the Controls page (a pad
+button or a key, the menus' own included); its press may take the menu keys while the menu is open.
+
+```toml
+[actions.cheats]
+title = "Open the Cheat Menu"
+```
+
+```lua
+local open = false
+
+local function toggle()
+    open = not open
+    local held, why = captureMenuKeys(open)          -- from the press's own handler: allowed
+    if open and not held then open = false; showHudMessage("Cheats", why or "", 3) end
+end
+
+addEventHandler("onClientAction", root, function(action: string, down: boolean)
+    if action == "cheats" and down then toggle() end
+end)
+```
+
 ## More recipes
 
 | You want to | Page |

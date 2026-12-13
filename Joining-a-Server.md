@@ -63,7 +63,7 @@ again downloads only what changed. A file whose bytes do not match what the serv
 
 The server decides what your installed mods may do there ([Client Mods on Servers](Client-Mods-on-Servers)). When a
 server switches some of them off, the chat says so when you join: "This server switches your mods off: …" or "This
-server switches your mods' simulation changes off: …". They come back when you leave.
+server switches your mods' simulation and view changes off: …". They come back when you leave.
 
 ## Why a join is refused
 

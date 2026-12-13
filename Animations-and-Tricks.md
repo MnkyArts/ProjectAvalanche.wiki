@@ -8,6 +8,8 @@ grabs on the inputs the game leaves free. Both change the ride itself: they are 
 
 `ssx:anim/<bundle>/<clip>` names the game's clips (`ssx-assets content ids --kind anim`). `content export
 ssx:anim/anim_all/1_trick_air_indy --out exported` writes one as glTF (the skeleton and its keys), a start for your own.
+The game stores most rotation keys slightly off unit length, so a rotation track of such keys comes out as a glTF cubic
+spline (`CUBICSPLINE`) of unit keys that moves exactly as the game blends the stored ones; the other tracks are linear.
 
 ```toml
 [override]

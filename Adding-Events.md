@@ -40,10 +40,44 @@ makes it yours, and add it. Fields the game has no name for are written by their
 | event | `title` | its name: a string id of your package (below) |
 | event | `0xafd5ef64`, `0x4375dfca` | the name and text the HUD, loading screen and results show |
 | event | `[rivals.N]` | the rivals: `score`, `ghostid`, `characterid` … ([Data Patches](Data-Patches#example-faster-tucks-longer-combos-nearer-medals-a-better-sell-price)) |
+| event | `start`, `lighting`, `seams` | where its drop starts, the light it is ridden in, its terrain's cracks closed ([below](#start-lighting-and-seams)) |
 
 **The event's title.** The globe, the drop panel and the drop list show `title`. It is a string of your own package
 that your English table has (other languages fall back to it): one line of plain text, 1 to 64 characters within 256
 bytes, no control or invisible characters, no markup. A game event cannot be given a `title`; it keeps its own name.
+
+## Start, lighting and seams
+
+Three fields an added event on one of the game's track drops may hold (none of them on a game event):
+
+```toml
+# event_first.toml: the event's own fields as above, then
+lighting = "ssx:lighting/day_sunny_lighting"     # the light its drop is ridden in
+seams = true                                     # the drawn cracks under 10 cm closed
+
+[start]                                          # only on a drop the game starts at the origin
+position = [2.0, 0.5, -3.0]                      # on test_scene's drop, over its ground
+heading = [0.0, 0.0, 1.0]
+```
+
+- **`lighting`**: one of the game's 39 time-of-day presets (`ssx-assets content ids --kind lighting`). It lights this
+  event's drop alone; the other events on the same track drop and the menus keep theirs. To change a preset itself,
+  patch it ([Skies, Lighting and Shaders](Skies-Lighting-and-Shaders)).
+- **`start`**: a position and a heading. The game starts a drop from the start places its track has; a drop that
+  reaches none starts at the origin (on the disc only `test_scene`'s). Only such a drop takes a `start`; on any other
+  it is refused. The position stands on the drop's ground (at most 152.374 m above it and 0.387 m in it, the game's
+  own starts' range), strictly inside the track's bounds; the heading is of length 1 and level (y within ±0.015).
+  Every event on that drop then starts there; two events giving it different starts: the second is refused.
+- **`seams`**: the developers' test tracks left some patches of their ground unstitched, and their edges open into
+  cracks. `seams = true` closes the cracks **under 10 cm** between patches the game's data marks as neighbours, in the
+  drawn ground only (the ride keeps the game's surface). Wider openings are the data as the disc has it and stay
+  open: a package that wants that ground whole brings its own ([Making a Map](Making-a-Map)). It is view content: a
+  result ridden with it is marked as ridden with mods that change play.
+
+**Rivals on a game drop.** The `[rivals.N]` of an added event on a game drop may name a replay of your package
+(`ghostid = "my-pack:ghost/fast"`, [Mod Tools](Mod-Tools#mod-rival)) beside the drop's own rivals. Its run must start
+within 33.18 m of the start place its row names (`startingidx`; the game's own rivals start 1.37–33.18 m from
+theirs). On a drop that starts at the origin, an event with your own replays must give a `start`.
 
 ## Progress and ghosts
 
@@ -192,3 +226,5 @@ A record without a field it must hold is refused by name: `north-range:event/fir
 
 - [Data Patches](Data-Patches): change the game's own events.
 - [Making a Map](Making-a-Map): an event on a map of your own.
+- [Riding the Intimidator](Riding-the-Intimidator): a game drop given its ground, an event in a light of its own and
+  a rival of your own.

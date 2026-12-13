@@ -47,13 +47,24 @@ is equipped, and only that rider can wear it.
 | `items.update(change)` | `{ id, title?, textures?, look? }` | changes your item; `look = {}` takes the look off |
 | `items.remove(id)` | your item | removes it (not while it is equipped) |
 | `items.offer(id)` | your item, not owned and not on offer | puts it in the store's stock |
-| `items.restock(requests)` | up to 4 requests per kind: `{ kind, rarity?, level?, slot?, rider? }` | restocks the store as the game does, with items generated for your requests first; the outcome's value is how many requests made an item |
+| `items.restock(requests)` | up to 4 requests per kind: `{ kind, rarity?, level?, slot?, rider?, base?, stats? }` | restocks the store as the game does, with items generated for your requests first; the outcome's value is how many requests made an item |
 | `items.list()` | | your items as `ItemInfo`s |
 | `career.buy(id)`, `career.equip(id, slot?)`, `career.removeItem(id)` | your item | as for the game's items |
 
 `kind` in a restock request is the store's kind of item: 0 suits, 1 boards, 2 gear, 3 boosts, 4 geotags. An item of
 your own is one of the first three, and `items.list()` reports it as its `kind` (the Neon Deck below is `1`). A request
 no template fits makes nothing.
+
+**A design in the store.** A restock request with a `base` (a board, suit or gear id of the game) asks the store for
+that design: the store makes it as it makes its own items, with the base's look, the `rarity` you ask (0 when left
+out), your `level` or the rider's, and your `stats` (up to six `{ stat, value }`, as `items.create` takes them) or
+rolled ones. It is an ordinary store item, not one of your 256 items: bought, it is the player's like any item the
+store sells, and it stays when your package is gone. The whole call is refused with the reason, before the store
+changes, when a request names a base that is not the game's, a `kind` or `slot` other than the base's, another rider
+than the one a suit's look is for, `stats` without a `base`, or stats the store cannot give that design at that level
+and rarity. Ask for a design of the equipped rider's look (or one for every rider): the store treats a design of
+another rider's look as it treats its own such items. A store preview that is open while you restock shows the new
+items at once, as it does after the player buys something.
 
 ```lua
 type ItemInfo = { id: string, title: string, base: string, kind: number, slot: number, level: number, rarity: number,
@@ -284,6 +295,8 @@ scripts: [board-maker] board-maker: equip: done
   with `career.buy`.
 - **A glowing board:** give the item a `look` with a glow ([Item Looks](Item-Looks)).
 - **A store full of rare boards:** `items.restock({ { kind = 1, rarity = 4 }, { kind = 1, rarity = 4 } })`.
+- **Zoe's board, the best of it:** `items.restock({ { kind = 1, base = "ssx:board/board_zoe_default", rarity = 4,
+  stats = { { stat = 0, value = 90 } } } })`.
 
 ## Next
 

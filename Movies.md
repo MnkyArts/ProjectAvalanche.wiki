@@ -48,6 +48,7 @@ shipped beside the game). Without it, packages' movies are refused and the game'
 | `[override] "ssx:movie/<name>"` | wherever the game plays that movie |
 | `[override] "ava:movie/fe_background"` | behind the globe while it shows, in place of the backdrop picture: covering the screen at its own aspect (centred, the edges cut), looping, silent |
 | `[add] "movie/<path>"` | where a script names it: `content.override("ava:movie/fe_background", "<package>:movie/<path>")` (level 2, [Player Files and Images](Player-Files-and-Images)) |
+| any movie id, yours or the game's | on an anchor of a screen, silent: `movie.play` (level 2, [Movies on an anchor](Disc-Screens-from-Scripts#movies-on-an-anchor)) |
 
 ## Example: your own boot movie, and a backdrop behind the globe
 

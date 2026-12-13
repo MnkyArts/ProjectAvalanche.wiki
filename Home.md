@@ -64,7 +64,9 @@ New to modding? Start with [Making a Mod](Making-a-Mod): a first mod from `mod n
 | [Screens, Strings and Fonts](Screens-Strings-and-Fonts) | Flash screens, translations, fonts |
 | [Menu Flow](Menu-Flow) | screens of your own and where the menus lead |
 | [Data Patches](Data-Patches) | physics, scoring, events and the store as data |
+| [Overriding Game Scripts](Overriding-Game-Scripts) | the game's own Lua: objectives, controllers, badges |
 | [Adding Events](Adding-Events) | ranges, peaks and events of your own |
+| [Riding the Intimidator](Riding-the-Intimidator) | a whole package: the game's hidden track given its ground, a race on it and your own run as its rival |
 | [Animations and Tricks](Animations-and-Tricks) | the riders' clips, new grabs |
 | [Making a Map](Making-a-Map) | courses of your own |
 | [Making a Gamemode](Making-a-Gamemode) | rules and medals for maps |
@@ -83,9 +85,13 @@ New to modding? Start with [Making a Mod](Making-a-Mod): a first mod from `mod n
 | [Career and Rules](Career-and-Rules) | credits, levels, items, the rules |
 | [Player Files and Images](Player-Files-and-Images) | the player's own pictures and movies, images made by a script |
 | [Model Views](Model-Views) | 3-D riders and models in a menu |
+| [Rendered Textures](Rendered-Textures) | a texture replaced by a picture the game renders and keeps: every equipment icon from its model |
 | [Run-Time Items](Run-Time-Items) | boards and suits a script makes |
 | [Item Looks](Item-Looks) | colours, finishes and glows on what a rider wears |
+| [Front End and HUD Reads](Front-End-and-HUD-Reads) | the equipment screen, the loadouts, the HUD's values and the running trick |
 | [Disc Screens from Scripts](Disc-Screens-from-Scripts) | drawing on the game's own screens |
+| [Placing in the World](Placing-in-the-World) | effects, lights, models without collision, the objects' looks and the hint popup in a running level |
+| [Hidden Game Screens](Hidden-Game-Screens) | QuickTrack, the awards and the error screens, opened by a mod |
 
 ### Mods and servers
 

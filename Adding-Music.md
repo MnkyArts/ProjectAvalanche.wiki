@@ -120,6 +120,7 @@ The field names are case-sensitive: `Title`, not `title`.
 | `loop` | none | `[start, end]` in seconds: only that part of the file plays, over and over, until the ride ends. Nothing before `start` is heard, and no other song comes up in that ride |
 | `drops` | every drop | only on these drops: `["ssx:drop/exp_alps_vorassay_drop_3"]`, at most 1 024. A client script's `listContent("drop")` lists the drop ids |
 | `menu` | `false` | the menus can also pick the song, from your first ride of a session on |
+| `opener` | none | `"once"`, `"session"` or `"day"`: the song plays first in a ride, in place of the game's first pick ([below](#a-song-that-opens-the-ride)). Not with `loop` |
 
 A playlist has `type = "playlist"`, `replace` (default `false`) and 1 to 1 024 `[[song]]` tables. An entry with
 `type = "song"` and the fields above at the top level (no `[[song]]`) adds one song.
@@ -134,6 +135,42 @@ To hear yours more often:
 
 - set `replace = true` in the playlist, so the game's songs are left out while the mod is on;
 - or switch the game's songs off in the music menu.
+
+### A song that opens the ride
+
+With `opener`, a song plays first instead of the game's first pick, then the game picks as usual:
+
+| `opener` | The song opens |
+|---|---|
+| `"once"` | the first such ride ever, in each profile |
+| `"session"` | the first such ride since the game started |
+| `"day"` | the first such ride of the day (your PC's date) |
+
+*Such a ride* is one the song is for: on its `drops` (or any drop without them) and in an event type it is made for
+(`RaceIt`, `TrickIt`, `SurviveIt`). The song plays once (or until the ride ends), then the game's picks go on, and it
+stays one of the songs the game can pick later. It does not open a ride when the player has switched it off in the
+music menu, in a Deadly Descent, or when a client script's `music.play` holds the music at that moment.
+
+```toml
+type = "playlist"
+[[song]]
+file = "music/theme.ogg"
+Title = "Theme"
+opener = "day"
+drops = ["ssx:drop/exp_alps_vorassay_drop_3"]
+```
+
+If several songs could open the same ride, one plays: the strongest mod's (higher `priority`, then the later row in
+the Mods list), and within a mod the first in its playlist. The others wait for a later ride. The profile remembers
+`once` and `day` in `<profile>.mods.toml` (`opener_played`, `opener_day`), from the moment the song starts; a ride you
+quit before that does not count. The launcher's **Reset progress…** on the mod forgets them
+([Installing Mods](Installing-Mods#reset-a-mods-progress)). The game's log names the opener:
+
+```text
+musicbox: opener my-music:music/playlist/1 (day) at 1.00 s → 0xf0000000 Your Name - Theme (in place of the first draw)
+```
+
+A map can open its rides with its own song the same way ([Making a Map](Making-a-Map#music)).
 
 ## 3. Try it and install it
 

@@ -33,6 +33,10 @@ formats (Opus, WMA) must be converted first.
   `held = true`) and goes on when the score ends.
 - Only the package that started the song controls it. Another package's `music.play` replaces it (your
   `onClientSongEnd` is not raised for a replaced song).
+- A song that opens the ride ([Adding Music](Adding-Music#a-song-that-opens-the-ride), a map's `music_play`) never
+  starts while your song holds the music. While yours covers the game's music, the ride's first pick waits, and the
+  opener plays when your song gives the music back. If yours is still fading in at the first pick, the game picks as
+  usual and the opener waits for a later ride.
 
 ## The `music` library
 
@@ -45,6 +49,7 @@ formats (Opus, WMA) must be converted first.
 | `music.seek(seconds)` | `boolean` | jumps to that place; `false` as above |
 | `music.setVolume(volume)` | `boolean` | 0 to 1; `false` as above |
 | `music.getState()` | `MusicState?` | the song that plays, or `nil` |
+| `music.hideGameCard(on)` | `true` | `true` keeps the game's own "now playing" card from coming while your package says so and runs; `false` lets it come again |
 
 ```lua
 type MusicOptions = { from: number?, fade: number? }
@@ -62,6 +67,18 @@ raises an error with the numbers, and so does a number that is not finite or out
 A seek opens the song again at the new place.
 
 **Event:** `onClientSongEnd(id)` when your song played to its end.
+
+## The game's own card
+
+When the game's music starts a song, the game shows its own **now playing** card (the artist and the title) half a
+second later. A package that shows its own card can keep the game's away:
+
+```lua
+music.hideGameCard(true)   -- the game's card does not come while your package runs
+```
+
+It holds while any running package says so; when the last one says `false` or stops, the card of the song then
+playing comes within half a second. The music itself does not change.
 
 ## The menus' sounds
 

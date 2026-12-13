@@ -2,8 +2,10 @@
 
 A package can give the player controls of its own for a ride: **actions**. You name them in `resource.toml`; the
 player binds each one to a key and a pad button on a **Controls** page the game adds to your package's menu; your client
-scripts hear them while the player rides. The game reads its own controls as it always does: an action never takes a
-press away from the ride, and the player sees on the Controls page what else a key or button does.
+scripts hear them while the player rides and on the game's screens. The game reads its own controls as it always does:
+an action never takes a press away from the ride or the screens, and the player sees on the Controls page what else a
+key or button does. On the game's screens, the press of an action the player bound lets your script take the menu keys
+([below](#on-the-games-screens)).
 
 Actions need API level 2 (`api = 2`) and no permission. For a key that only opens your menu, see the menu key on
 [Native Menus](Native-Menus#where-the-player-finds-it); for the free keyboard keys without the player's choice,
@@ -26,8 +28,8 @@ key = "num_7"                         # optional: a key you suggest
 | `key` | no | a key you suggest, by its id (below); no two actions may suggest the same key |
 
 At most 32 actions; the Controls page lists them in the file's order. `mod check` and the game name the line and column
-of a mistake: an unknown key, a missing title, a bad id, a text too long, `api = 1`, a key the game reads, a key two
-actions suggest.
+of a mistake: an unknown key, a missing title, a bad id, a text too long, `api = 1`, a key the game reads, a menu input
+(below), a key two actions suggest.
 
 **The keys you can suggest** are the keys the game never reads, by the ids the game keeps them under: `f2` … `f8`,
 `f10` … `f12`, `0` … `9`, `num_0`, `num_1`, `num_3`, `num_7`, `num_9`, `num_add`, `num_sub`, `num_mul`, `num_div`,
@@ -36,8 +38,12 @@ actions suggest.
 names a few by their character: `","` is `comma` here, `"scroll"` is `scroll_lock`. Num 8, Num 4, Num 6, Num 2 and Num
 5 are the ride's right stick and its click.)
 
-**You cannot suggest a pad button.** Which buttons a ride leaves free depends on the player's controls (standard or
-classic); the player picks one.
+**You cannot suggest a pad button or a menu input.** Which buttons a ride leaves free depends on the player's controls
+(standard or classic), and every pad button and the keys the game's screens read (Enter, Space, Backspace, X, Y, the
+arrows, Q, E, Z, C, Page Up, Page Down, V, W, A, S, D, F) are the menus' own: only the player binds one of them, on the
+Controls page. Suggesting one is refused at its place:
+`resource.toml:15:7: [actions] "hold": key "pad:rs" is a pad button, which the game's screens read; a package suggests
+no menu input: only the player binds one, on the Controls page`.
 
 A suggested key is bound until the player binds or clears that action's key, unless something holds it already: a key
 the player bound, an earlier package's suggestion (packages in the order they started), or a menu key. Then the action
@@ -67,16 +73,39 @@ has no key until the player gives it one, and the Controls page says what holds 
 | `input.isDown(action): boolean` | whether the action is held now |
 | `input.getBinding(action): ActionBinding` | `{ key?, keyName?, pad?, padName? }`: what it is bound to now, by id (`"num_7"`, `"pad:ls"`) and as the player reads it (`"Num 7"`, `"Pad Left Stick Click"`) |
 
-- An action is heard **only in a ride, while the ride reads its controls**: not in the pause, a menu or a popup, not
-  while a text field or the chat is open, not while a session holds the controls. When that ends, every held action is
-  released (`onClientAction(action, false)`); a key still held when the ride takes the controls again counts from its
-  next press.
+- An action is heard **in a ride, while the ride reads its controls**, and **on the game's screens** (the main menu,
+  Explore, the equipment …): not in the pause, the Mods screens, a popup or a tutorial hint, not while a text field,
+  the chat or a movie is up, not while a session holds the controls. When it stops being heard, or moves between the
+  ride and the screens, every held action is released (`onClientAction(action, false)`); a key still held counts
+  from its next press.
 - An action is down from the first press of its key or button until both are released.
 - Only your package hears its actions. Naming an action you do not declare is an error.
 - `getBinding` changes when the player binds; read it when you show it. Your script's top level runs before the game
   has bound your actions, so the first answer there is empty.
 - At most 64 presses and releases wait for one frame of the scripts; past that the oldest are dropped.
 - A server's resource may declare actions too: the player binds them from the pause menu's **Mods** list on that server.
+
+## On the game's screens
+
+The player may bind an action to anything, the menus' own inputs too: R3, a D-pad direction, a letter the menus read.
+On the game's screens the screen still gets that input as before, and your script hears the action. Its press there
+answers the player, so `onClientAction` may take the menu keys for your own menu or overlay:
+
+```lua
+addEventHandler('onClientAction', root, function(action, down)
+    if action == 'hold' and down then
+        local ok, why = captureMenuKeys(true)   -- the game's screens get no menu input until Start or Escape
+        print('capture', ok, why)
+    end
+end)
+```
+
+- Only the press of **your own action**, handed to your `onClientAction`, lets your package take the keys: another
+  package's handler you reach from there (`triggerEvent`) is refused, and so is a call from a timer or `onClientRender`.
+- The pad's **Start** bound to an action is heard but never takes the keys: Start, like Escape, always lets every
+  package's hold go. The Controls page says so in the details.
+- The rest of `captureMenuKeys`' rules hold (see [Keys at level 2](Client-API-Libraries#keys-at-level-2)): no hold in a
+  ride, the pause, the Mods screens, a popup, a tutorial hint, a text field or a movie; your stop lets it go.
 
 ## Example: marking spots on a run
 
@@ -179,7 +208,9 @@ scripts: [spot-marker] spot-marker: peek released
 ### Variations
 
 - **A key the game reads** as the suggestion (`key = "k"`) is refused:
-  `resource.toml:13:10: error: [actions] "mark": key "k" is not a key the game leaves free (f2, f3, …)`.
+  `resource.toml:13:10: error: [actions] "mark": key "k" is not a key the game leaves free (f2, f3, …)`; a menu input
+  (`key = "up"`) says so: `… key "up" is a menu input (the game's screens read it); a package suggests no menu input:
+  only the player binds one, on the Controls page`.
 - **Without a client script**, `mod check` warns: `[actions]: no client script hears them`.
 - **Bound to a button the ride uses** (the pad's A on **Show the count**): the row shows `Num 9 *`, and the details
   say `Standard controls: jump, pre-wind, a grab in the air.` and `Classic controls: jump, the wingsuit.` Both still
