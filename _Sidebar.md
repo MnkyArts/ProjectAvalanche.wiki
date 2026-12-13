@@ -46,6 +46,7 @@
 - [Screens, Strings and Fonts](Screens-Strings-and-Fonts)
 - [Menu Flow](Menu-Flow)
 - [Data Patches](Data-Patches)
+- [Camera](Data-Patches#the-camera)
 - [Overriding Game Scripts](Overriding-Game-Scripts)
 - [Adding Events](Adding-Events)
 - [Riding the Intimidator](Riding-the-Intimidator)

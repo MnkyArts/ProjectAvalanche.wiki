@@ -64,6 +64,7 @@ New to modding? Start with [Making a Mod](Making-a-Mod): a first mod from `mod n
 | [Screens, Strings and Fonts](Screens-Strings-and-Fonts) | Flash screens, translations, fonts |
 | [Menu Flow](Menu-Flow) | screens of your own and where the menus lead |
 | [Data Patches](Data-Patches) | physics, scoring, events and the store as data |
+| [Camera](Data-Patches#the-camera) | the chase camera's distance, height, pitch and fields of view as data; scripts: `setCameraTarget`, `fadeCamera` ([Client Script API](Client-Script-API#sound-music-camera-messages)) |
 | [Overriding Game Scripts](Overriding-Game-Scripts) | the game's own Lua: objectives, controllers, badges |
 | [Adding Events](Adding-Events) | ranges, peaks and events of your own |
 | [Riding the Intimidator](Riding-the-Intimidator) | a whole package: the game's hidden track given its ground, a race on it and your own run as its rival |
